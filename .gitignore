@@ -1,0 +1,39 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# build output
+dist/
+dist-ssr/
+build/
+*.tsbuildinfo
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+
+# supabase local state (CLI link metadata, never commit)
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+supabase/.env.*
+
+# tests
+coverage/
+playwright-report/
+test-results/
+.tmp/
+
+# logs
+*.log
+npm-debug.log*
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

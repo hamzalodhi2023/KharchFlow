@@ -1,0 +1,153 @@
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, LogOut, Menu, Plus, Settings, UserRound } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { Brand } from '@/components/common/brand'
+import { buttonStyles } from '@/components/ui/button'
+import { useAuth } from '@/features/auth/auth-context'
+import { signOut } from '@/features/auth/api'
+import { useProfileQuery } from '@/features/auth/hooks'
+import { describeError } from '@/lib/errors'
+import { cn } from '@/lib/cn'
+import { ThemeToggle } from './theme-toggle'
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'U'
+  const first = parts[0]?.[0] ?? ''
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : ''
+  return `${first}${last}`.toUpperCase() || 'U'
+}
+
+function UserMenu() {
+  const { user } = useAuth()
+  const { data: profile } = useProfileQuery()
+  const [open, setOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const navigate = useNavigate()
+  const client = useQueryClient()
+
+  useEffect(() => {
+    if (!open) return
+    const handlePointer = (event: MouseEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', handlePointer)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('mousedown', handlePointer)
+      document.removeEventListener('keydown', handleKey)
+    }
+  }, [open])
+
+  const name = profile?.full_name || user?.email || 'Account'
+
+  const handleSignOut = async () => {
+    try {
+      setOpen(false)
+      await signOut()
+      client.clear()
+      navigate('/sign-in', { replace: true })
+      toast.success('Signed out')
+    } catch (error) {
+      toast.error(describeError(error, 'Could not sign out.'))
+    }
+  }
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 transition-colors hover:bg-canvas"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Account menu"
+      >
+        <span className="flex size-8 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
+          {initials(name)}
+        </span>
+        <span className="hidden max-w-32 truncate text-sm font-medium text-ink sm:block">{name}</span>
+        <ChevronDown className="size-4 text-ink-subtle" aria-hidden="true" />
+      </button>
+
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-40 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-elevated shadow-pop animate-in-up"
+        >
+          <div className="border-b border-line px-3 py-2.5">
+            <p className="truncate text-sm font-medium text-ink">{name}</p>
+            <p className="truncate text-xs text-ink-muted">{profile?.email ?? user?.email}</p>
+          </div>
+          <Link
+            to="/settings"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+          >
+            <UserRound className="size-4" aria-hidden="true" />
+            Profile
+          </Link>
+          <Link
+            to="/settings?tab=preferences"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+          >
+            <Settings className="size-4" aria-hidden="true" />
+            Preferences
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleSignOut}
+            className="flex w-full items-center gap-2 border-t border-line px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+            Sign out
+          </button>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
+  return (
+    <header className="sticky top-0 z-20 border-b border-line bg-canvas/85 backdrop-blur supports-[backdrop-filter]:bg-canvas/70">
+      <div className="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
+        <button
+          type="button"
+          onClick={onOpenSidebar}
+          className="inline-flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted transition-colors hover:text-ink lg:hidden"
+          aria-label="Open navigation"
+        >
+          <Menu className="size-4" aria-hidden="true" />
+        </button>
+
+        <div className="lg:hidden">
+          <Brand to="/dashboard" showWordmark className="text-sm" />
+        </div>
+
+        <div className="flex-1" />
+
+        <Link
+          to="/transactions?new=1"
+          className={cn(buttonStyles({ size: 'sm' }), 'gap-1.5')}
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          <span className="hidden sm:inline">New transaction</span>
+          <span className="sr-only sm:hidden">New transaction</span>
+        </Link>
+
+        <ThemeToggle />
+        <UserMenu />
+      </div>
+    </header>
+  )
+}

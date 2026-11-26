@@ -1,0 +1,12 @@
+-- =============================================================================
+-- seed.sql
+--
+-- `supabase db reset` runs this file after migrations. System default
+-- categories are part of the schema contract and are inserted by
+-- 005_seed_categories.sql, so this file intentionally seeds no financial data.
+--
+-- Demo/sample rows are never inserted here: dashboard and report screens must
+-- only ever read the signed-in user's real records.
+--
+-- To create a local test user use the Supabase Auth API or Studio, not SQL.
+-- =============================================================================

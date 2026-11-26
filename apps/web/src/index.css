@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-200: #a7f3d0;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-800: #065f46;
+  --color-brand-900: #064e3b;
+  --color-brand-950: #022c22;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px 0 rgb(12 26 20 / 0.04), 0 1px 3px 0 rgb(12 26 20 / 0.06);
+  --shadow-pop: 0 12px 32px -12px rgb(12 26 20 / 0.24), 0 2px 8px -4px rgb(12 26 20 / 0.12);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
+  --color-critical: var(--critical);
+  --color-critical-soft: var(--critical-soft);
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #f5f8f6;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --line: #e3e9e6;
+  --line-strong: #cbdbd3;
+  --ink: #0b1a14;
+  --ink-muted: #566b61;
+  --ink-subtle: #7d918a;
+  --brand: #047857;
+  --brand-ink: #ffffff;
+  --brand-soft: #d9f5e7;
+  --positive: #15803d;
+  --positive-soft: #dcf5e4;
+  --caution: #b45309;
+  --caution-soft: #fdf0d5;
+  --critical: #b91c1c;
+  --critical-soft: #fde4e4;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #070f0c;
+  --surface: #0d1714;
+  --elevated: #111d19;
+  --line: #1e2f28;
+  --line-strong: #2c4438;
+  --ink: #e8f0eb;
+  --ink-muted: #9bb0a5;
+  --ink-subtle: #7b9188;
+  --brand: #34d399;
+  --brand-ink: #04150f;
+  --brand-soft: #103129;
+  --positive: #4ade80;
+  --positive-soft: #0f2c1f;
+  --caution: #fbbf24;
+  --caution-soft: #2e2310;
+  --critical: #f87171;
+  --critical-soft: #331615;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--ink);
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+
+  .dark input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .animate-in-up {
+    animation: in-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes in-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "spendwise",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SpendWise - professional expense tracker SaaS (Supabase backend + React frontend)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present && npm run typecheck:scripts",
+    "typecheck:scripts": "tsc --noEmit --strict --noUncheckedIndexedAccess --noUnusedLocals --noUnusedParameters --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck --allowImportingTsExtensions --types node scripts/pg-query-emscripten.d.ts scripts/verify-database.ts scripts/verify-live-auth.ts scripts/check-sql.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:web": "npm run test -w @spendwise/web",
+    "dev": "npm run dev -w @spendwise/web",
+    "build:web": "npm run build -w @spendwise/web",
+    "db:login": "supabase login",
+    "db:link": "supabase link",
+    "db:push": "supabase db push",
+    "db:pull": "supabase db pull",
+    "db:lint": "supabase db lint --linked",
+    "db:types": "supabase gen types typescript --linked --schema public > apps/web/src/types/database.types.ts",
+    "db:types:project": "supabase gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" --schema public > apps/web/src/types/database.types.ts",
+    "functions:serve": "supabase functions serve export-report",
+    "functions:deploy": "supabase functions deploy export-report",
+    "verify:db": "tsx scripts/verify-database.ts",
+    "verify:auth": "tsx scripts/verify-live-auth.ts",
+    "check:sql": "tsx scripts/check-sql.ts",
+    "db:credentials": "bash scripts/set-db-credentials.sh",
+    "db:push:url": "supabase db push --db-url \"$SUPABASE_DB_URL\"",
+    "db:migrations:url": "supabase migration list --db-url \"$SUPABASE_DB_URL\"",
+    "db:types:url": "supabase gen types typescript --db-url \"$SUPABASE_DB_URL\" --schema public > apps/web/src/types/database.types.ts",
+    "db:lint:url": "supabase db lint --db-url \"$SUPABASE_DB_URL\""
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.23.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "pg": "^8.13.1",
+    "pg-query-emscripten": "^5.1.0",
+    "supabase": "^2.0.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.4.6",
+    "vitest": "^2.1.8"
+  }
+}
