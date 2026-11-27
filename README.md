@@ -12,7 +12,7 @@ to it.
 | Phase | Scope | State |
 | --- | --- | --- |
 | **1 — Backend** | PostgreSQL schema, RLS, functions, triggers, Edge Function, docs, verification tooling | Applied to the live project; `db lint` clean; 49/49 direct-DB and 31/31 live-API checks pass |
-| **2 — Frontend** | React + Vite + Tailwind app, all pages, TanStack Query, charts, ten themes, App Lock, installable PWA | Implemented; 52 unit/component tests and a production build pass |
+| **2 — Frontend** | React + Vite + Tailwind app, all pages, TanStack Query, charts, ten themes, App Lock, installable PWA | Implemented; 56 unit/component tests and a production build pass |
 
 Migrations 001–006 are applied to the project `gpnnjaytrvzmgdxryaal`, and
 `apps/web/src/types/database.types.ts` was generated from it and then extended by
@@ -279,7 +279,7 @@ npm run typecheck && npm test && npm run check:sql
   category reassignment, cross-user read/write/spoof attempts, `anon` denial and
   system-category protection.
 
-- `apps/web/src/**/*.test.{ts,tsx}` — 52 frontend tests with Vitest + React Testing
+- `apps/web/src/**/*.test.{ts,tsx}` — 56 frontend tests with Vitest + React Testing
   Library: decimal-safe money math, calendar-date edges (leap February), error
   translation, pagination, route guards, transaction-form validation (including
   the transfer destination rule), the delete-account confirmation flow (password
@@ -291,7 +291,9 @@ npm run typecheck && npm test && npm run check:sql
   PBKDF2 hash only, wrong or too-short PIN rejection, locked-on-reload, in-memory
   lock/unlock, credential retention across a PIN change, settings clamping,
   disable, and biometrics correctly reported unavailable where WebAuthn is
-  missing).
+  missing). The lock gate itself is tested too: while locked the screen replaces
+  the authenticated shell, protected markup is absent from the document, and no
+  biometric button appears unless an authenticator is enrolled.
 
 Verified against the live project: `supabase db lint` reports no schema errors,
 `npm run verify:db` passes 49/49 checks inside a rolled-back transaction and
