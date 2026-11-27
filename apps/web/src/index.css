@@ -22,6 +22,11 @@
   --shadow-pop: 0 12px 32px -12px rgb(12 26 20 / 0.24), 0 2px 8px -4px rgb(12 26 20 / 0.12);
 }
 
+/*
+ * Every colour in the UI resolves through these tokens, so switching a theme
+ * is a single `data-theme` attribute on <html>. No component needs to know the
+ * palette name, and no hardcoded colour can leak past the theme.
+ */
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -40,9 +45,21 @@
   --color-caution-soft: var(--caution-soft);
   --color-critical: var(--critical);
   --color-critical-soft: var(--critical-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
 }
 
-:root {
+/* --------------------------------------------------------------------------
+ * Defaults — identical to Classic Light, so the app renders correctly even
+ * before the theme provider has run.
+ * -------------------------------------------------------------------------- */
+
+:root,
+[data-theme='classic-light'] {
   color-scheme: light;
   --canvas: #f5f8f6;
   --surface: #ffffff;
@@ -61,9 +78,131 @@
   --caution-soft: #fdf0d5;
   --critical: #b91c1c;
   --critical-soft: #fde4e4;
+  --chart-1: #047857;
+  --chart-2: #0284c7;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #db2777;
+  --chart-6: #0d9488;
 }
 
-.dark {
+/* --------------------------------------------------------------------------
+ * Light themes
+ * -------------------------------------------------------------------------- */
+
+[data-theme='emerald'] {
+  color-scheme: light;
+  --canvas: #eef7f2;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --line: #dbe9e1;
+  --line-strong: #b7d3c3;
+  --ink: #071711;
+  --ink-muted: #476152;
+  --ink-subtle: #6f8678;
+  --brand: #065f46;
+  --brand-ink: #ffffff;
+  --brand-soft: #cdeede;
+  --positive: #15803d;
+  --positive-soft: #d9f2e1;
+  --caution: #9a5b06;
+  --caution-soft: #fbeccd;
+  --critical: #b91c1c;
+  --critical-soft: #fbe1e1;
+  --chart-1: #065f46;
+  --chart-2: #0284c7;
+  --chart-3: #b45309;
+  --chart-4: #6d28d9;
+  --chart-5: #be185d;
+  --chart-6: #0f766e;
+}
+
+[data-theme='ocean-blue'] {
+  color-scheme: light;
+  --canvas: #f3f7fd;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --line: #dfe7f4;
+  --line-strong: #c2d2ea;
+  --ink: #0b1220;
+  --ink-muted: #44546e;
+  --ink-subtle: #6b7d99;
+  --brand: #1d4ed8;
+  --brand-ink: #ffffff;
+  --brand-soft: #dbe7fe;
+  --positive: #15803d;
+  --positive-soft: #dcf5e4;
+  --caution: #b45309;
+  --caution-soft: #fdf0d5;
+  --critical: #b91c1c;
+  --critical-soft: #fde4e4;
+  --chart-1: #1d4ed8;
+  --chart-2: #0891b2;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #db2777;
+  --chart-6: #0d9488;
+}
+
+[data-theme='lavender'] {
+  color-scheme: light;
+  --canvas: #f7f5fd;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --line: #e7e1f5;
+  --line-strong: #cfc5e8;
+  --ink: #16101f;
+  --ink-muted: #574a6b;
+  --ink-subtle: #7d7091;
+  --brand: #6d28d9;
+  --brand-ink: #ffffff;
+  --brand-soft: #ebe4fd;
+  --positive: #15803d;
+  --positive-soft: #dcf5e4;
+  --caution: #b45309;
+  --caution-soft: #fdf0d5;
+  --critical: #b91c1c;
+  --critical-soft: #fde4e4;
+  --chart-1: #6d28d9;
+  --chart-2: #0284c7;
+  --chart-3: #d97706;
+  --chart-4: #be185d;
+  --chart-5: #0d9488;
+  --chart-6: #4f46e5;
+}
+
+[data-theme='warm-sand'] {
+  color-scheme: light;
+  --canvas: #faf5ee;
+  --surface: #fffdf9;
+  --elevated: #fffdf9;
+  --line: #ece0cf;
+  --line-strong: #d9c6ac;
+  --ink: #241a10;
+  --ink-muted: #6b5742;
+  --ink-subtle: #8c7862;
+  --brand: #9a4a06;
+  --brand-ink: #ffffff;
+  --brand-soft: #f7e8d0;
+  --positive: #15803d;
+  --positive-soft: #e3f3df;
+  --caution: #92400e;
+  --caution-soft: #fbeccd;
+  --critical: #b91c1c;
+  --critical-soft: #fbe1de;
+  --chart-1: #9a4a06;
+  --chart-2: #0369a1;
+  --chart-3: #a16207;
+  --chart-4: #7c3aed;
+  --chart-5: #be185d;
+  --chart-6: #0f766e;
+}
+
+/* --------------------------------------------------------------------------
+ * Dark themes
+ * -------------------------------------------------------------------------- */
+
+[data-theme='classic-dark'] {
   color-scheme: dark;
   --canvas: #070f0c;
   --surface: #0d1714;
@@ -82,6 +221,120 @@
   --caution-soft: #2e2310;
   --critical: #f87171;
   --critical-soft: #331615;
+  --chart-1: #34d399;
+  --chart-2: #38bdf8;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #f472b6;
+  --chart-6: #2dd4bf;
+}
+
+[data-theme='midnight'] {
+  color-scheme: dark;
+  --canvas: #0b1120;
+  --surface: #111a2e;
+  --elevated: #16213a;
+  --line: #22304d;
+  --line-strong: #334871;
+  --ink: #e2e8f5;
+  --ink-muted: #a3b2cc;
+  --ink-subtle: #8695b0;
+  --brand: #60a5fa;
+  --brand-ink: #08101f;
+  --brand-soft: #1a2b4a;
+  --positive: #4ade80;
+  --positive-soft: #10301f;
+  --caution: #fbbf24;
+  --caution-soft: #33270e;
+  --critical: #f87171;
+  --critical-soft: #361818;
+  --chart-1: #60a5fa;
+  --chart-2: #22d3ee;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #f472b6;
+  --chart-6: #34d399;
+}
+
+[data-theme='dark-emerald'] {
+  color-scheme: dark;
+  --canvas: #05120c;
+  --surface: #0a1b13;
+  --elevated: #0e241a;
+  --line: #17392a;
+  --line-strong: #215139;
+  --ink: #e6f3ec;
+  --ink-muted: #9dbcaa;
+  --ink-subtle: #7f9f8d;
+  --brand: #34d399;
+  --brand-ink: #04150f;
+  --brand-soft: #0f3327;
+  --positive: #4ade80;
+  --positive-soft: #0f2c1f;
+  --caution: #fbbf24;
+  --caution-soft: #2e2310;
+  --critical: #f87171;
+  --critical-soft: #331615;
+  --chart-1: #34d399;
+  --chart-2: #38bdf8;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #f472b6;
+  --chart-6: #2dd4bf;
+}
+
+[data-theme='deep-ocean'] {
+  color-scheme: dark;
+  --canvas: #04121a;
+  --surface: #071d29;
+  --elevated: #0a2635;
+  --line: #123647;
+  --line-strong: #1b5066;
+  --ink: #e0eef4;
+  --ink-muted: #9ab8c4;
+  --ink-subtle: #7b9aa8;
+  --brand: #22d3ee;
+  --brand-ink: #04202a;
+  --brand-soft: #0b3341;
+  --positive: #4ade80;
+  --positive-soft: #0f2c1f;
+  --caution: #fbbf24;
+  --caution-soft: #2e2310;
+  --critical: #f87171;
+  --critical-soft: #331615;
+  --chart-1: #22d3ee;
+  --chart-2: #60a5fa;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #f472b6;
+  --chart-6: #34d399;
+}
+
+[data-theme='graphite'] {
+  color-scheme: dark;
+  --canvas: #0c0c0e;
+  --surface: #161619;
+  --elevated: #1c1c21;
+  --line: #2a2a31;
+  --line-strong: #3d3d46;
+  --ink: #f4f4f5;
+  --ink-muted: #b4b4bd;
+  --ink-subtle: #94949e;
+  --brand: #e4e4e7;
+  --brand-ink: #18181b;
+  --brand-soft: #2c2c33;
+  --positive: #4ade80;
+  --positive-soft: #10261a;
+  --caution: #fbbf24;
+  --caution-soft: #2c2410;
+  --critical: #f87171;
+  --critical-soft: #341818;
+  --chart-1: #e4e4e7;
+  --chart-2: #7dd3fc;
+  --chart-3: #fbbf24;
+  --chart-4: #c4b5fd;
+  --chart-5: #f9a8d4;
+  --chart-6: #5eead4;
 }
 
 @layer base {

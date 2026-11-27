@@ -120,7 +120,7 @@ function UserMenu() {
 export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-canvas/85 backdrop-blur supports-[backdrop-filter]:bg-canvas/70">
-      <div className="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 items-center gap-1.5 px-3 sm:gap-2 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={onOpenSidebar}
@@ -130,8 +130,12 @@ export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           <Menu className="size-4" aria-hidden="true" />
         </button>
 
-        <div className="lg:hidden">
-          <Brand to="/dashboard" showWordmark className="text-sm" />
+        <div className="min-w-0 lg:hidden">
+          <Brand
+            to="/dashboard"
+            className="text-sm"
+            wordmarkClassName="hidden text-base min-[400px]:inline"
+          />
         </div>
 
         <div className="flex-1" />

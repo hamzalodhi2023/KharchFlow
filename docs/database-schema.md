@@ -63,8 +63,9 @@ Rows are created by `handle_new_user()` when Supabase Auth creates a user.
 | `user_id` | uuid | FK → profiles, cascade |
 | `name` | text | trimmed length 1–80, unique per user (case-insensitive) |
 | `account_type` | `account_type` | required |
-| `opening_balance` | numeric(14,2) | may be negative, ±999,999,999,999.99 |
-| `currency` | text | ISO-style 3 uppercase letters, default `PKR` |
+| `opening_balance` | numeric(14,2) | balance **on** `opening_date`; may be negative, ±999,999,999,999.99 |
+| `opening_date` | date | default `current_date`, never in the future, never after an existing transaction (migration 008) |
+| `currency` | text | ISO-style 3 uppercase letters, default `PKR`; cannot change once transactions exist |
 | timestamps | timestamptz | |
 
 ### categories
@@ -149,9 +150,15 @@ Views are `security_invoker = true`, so caller RLS applies.
 
 ### account_balances
 
-`account_id, user_id, name, account_type, currency, opening_balance,
+`account_id, user_id, name, account_type, currency, opening_balance, opening_date,
 current_balance, income_total, expense_total, transfer_in_total,
 transfer_out_total, transaction_count, created_at, updated_at`
+
+`current_balance = opening_balance + movements dated on or after opening_date`,
+where income adds, expenses subtract, transfers subtract from the source and add
+to the destination. Movements before the opening date are excluded, so the
+opening balance can never be counted twice, and a transfer never touches the
+income/expense totals.
 
 ### budget_progress
 
@@ -171,9 +178,20 @@ usage_percentage, is_overspent, is_current, created_at, updated_at`
 | `get_budget_utilization(as_of?)` | rows | budget progress measured up to a date |
 | `create_transfer(from, to, amount, ...)` | transaction row | validated atomic transfer |
 | `delete_category(category_id, reassign_to?)` | reassignment counts | safe category deletion |
+| `delete_own_account()` | void | erases the caller's data and auth user |
+| `validate_account_consistency()` (trigger) | trigger | rejects future opening dates, opening dates after a transaction, and currency changes on accounts with history |
+| `validate_transaction_consistency()` (trigger) | trigger | ownership, category shape, opening-date bounds and same-currency transfers |
 | `is_owned_account(uuid)`, `is_category_usable(uuid)` | boolean | RLS helpers |
 
-All are `SECURITY INVOKER`; analytics additionally filter `user_id = auth.uid()`.
+All are `SECURITY INVOKER` and analytics additionally filter
+`user_id = auth.uid()`, with one exception: `delete_own_account()` is
+`SECURITY DEFINER` because deleting from `auth.users` needs rights the browser
+role does not have. It takes **no arguments** — the target is always
+`auth.uid()` — sets `search_path = ''`, is revoked from `PUBLIC` and `anon` and
+granted only to `authenticated`. It deletes transactions, budgets, accounts and
+custom categories in that order (the FKs to accounts/categories are
+`ON DELETE NO ACTION`), then deletes the `auth.users` row, which cascades to
+`profiles`, identities, sessions and refresh tokens.
 
 `delete_category` moves the category's transactions and budgets to the
 replacement in the same transaction and then deletes the row. If moving a budget

@@ -44,6 +44,8 @@ export function describeError(error: unknown, fallback = 'Something went wrong. 
       return 'Some of the values are invalid. Review the form and try again.'
     case 'PGRST116':
       return 'The requested record was not found.'
+    case 'PGRST202':
+      return 'Account deletion is not enabled on this deployment yet.'
     case 'PGRST301':
     case 'PGRST302':
       return 'Your session expired. Please sign in again.'

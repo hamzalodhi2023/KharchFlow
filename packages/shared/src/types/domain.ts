@@ -31,6 +31,8 @@ export interface Account {
   name: string
   account_type: AccountType
   opening_balance: number
+  /** Calendar date the opening balance refers to (`YYYY-MM-DD`). */
+  opening_date: string
   currency: string
   created_at: string
   updated_at: string
@@ -86,6 +88,7 @@ export interface AccountBalance {
   account_type: AccountType
   currency: string
   opening_balance: number
+  opening_date: string
   current_balance: number
   income_total: number
   expense_total: number

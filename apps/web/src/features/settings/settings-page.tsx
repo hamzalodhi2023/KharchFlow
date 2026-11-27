@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { AlertCircle, LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { AlertCircle, LogOut } from 'lucide-react'
 import {
   CURRENCIES,
   SUPPORTED_TIMEZONES,
@@ -21,11 +21,14 @@ import { Badge } from '@/components/ui/badge'
 import { PageLoading } from '@/components/common/loading-state'
 import { ErrorState } from '@/components/common/error-state'
 import { PageHeader } from '@/components/layout/page-header'
-import { useTheme, type ThemeChoice } from '@/app/providers/theme-provider'
 import { useAuth } from '@/features/auth/auth-context'
 import { useProfileQuery, useUpdateProfile } from '@/features/auth/hooks'
 import { signOut } from '@/features/auth/api'
-import { changePassword } from '@/services/profile'
+import { changePassword, deleteAccount } from '@/services/profile'
+import { DeleteAccountCard } from './components/delete-account-card'
+import { AppLockCard } from './components/app-lock-card'
+import { InstallAppCard } from './components/install-app-card'
+import { ThemePicker } from './components/theme-picker'
 import { formatDate } from '@/lib/dates'
 import { describeError } from '@/lib/errors'
 import { cn } from '@/lib/cn'
@@ -38,12 +41,6 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'security', label: 'Security' },
 ]
 
-const THEMES: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-  { value: 'system', label: 'System', icon: Monitor },
-]
-
 export function SettingsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedTab = searchParams.get('tab')
@@ -52,7 +49,6 @@ export function SettingsPage() {
   const { user } = useAuth()
   const { data: profile, isLoading, isError, error, refetch } = useProfileQuery()
   const updateProfile = useUpdateProfile()
-  const { theme, setTheme } = useTheme()
   const navigate = useNavigate()
   const client = useQueryClient()
 
@@ -125,6 +121,14 @@ export function SettingsPage() {
     } catch (signOutError) {
       toast.error(describeError(signOutError, 'Could not sign out.'))
     }
+  }
+
+  const handleDeleteAccount = async (currentPassword: string) => {
+    await deleteAccount(currentPassword)
+    // The session is already invalid server-side; drop cached rows before leaving.
+    client.clear()
+    navigate('/', { replace: true })
+    toast.success('Your account was permanently deleted.')
   }
 
   const selectTab = (next: TabKey) => {
@@ -226,32 +230,20 @@ export function SettingsPage() {
       {tab === 'preferences' ? (
         <div id="panel-preferences" role="tabpanel" aria-labelledby="tab-preferences" className="space-y-4">
           <Card>
-            <CardHeader title="Appearance" description="Theme is stored on this device." />
+            <CardHeader
+              title="Appearance"
+              description="Five light palettes, five dark palettes — stored on this device."
+            />
             <CardContent>
-              <div className="grid gap-2 sm:grid-cols-3">
-                {THEMES.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setTheme(option.value)}
-                    aria-pressed={theme === option.value}
-                    className={cn(
-                      'flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors',
-                      theme === option.value
-                        ? 'border-brand bg-brand-soft text-brand'
-                        : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
-                    )}
-                  >
-                    <option.icon className="size-4" aria-hidden="true" />
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-2 text-xs text-ink-subtle">
-                The database has no theme column, so this preference stays in your browser.
+              <ThemePicker />
+              <p className="mt-3 text-xs text-ink-subtle">
+                The database has no theme column, so this preference stays in your browser and is
+                restored on every device where you choose it.
               </p>
             </CardContent>
           </Card>
+
+          <InstallAppCard />
 
           <Card>
             <CardHeader
@@ -316,6 +308,8 @@ export function SettingsPage() {
 
       {tab === 'security' ? (
         <div id="panel-security" role="tabpanel" aria-labelledby="tab-security" className="space-y-4">
+          <AppLockCard />
+
           <Card>
             <CardHeader title="Change password" description="Confirm your current password first." />
             <CardContent>
@@ -386,6 +380,8 @@ export function SettingsPage() {
               </Button>
             </CardContent>
           </Card>
+
+          <DeleteAccountCard onDelete={handleDeleteAccount} />
         </div>
       ) : null}
     </div>

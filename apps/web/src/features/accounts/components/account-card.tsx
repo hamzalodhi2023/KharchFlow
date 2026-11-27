@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useCurrency } from '@/hooks/use-currency'
+import { formatDate } from '@/lib/dates'
 import { cn } from '@/lib/cn'
 
 interface AccountCardProps {
@@ -56,8 +57,9 @@ export function AccountCard({ account, onEdit, onDelete }: AccountCardProps) {
             {format(account.current_balance)}
           </p>
           <p className="text-xs text-ink-subtle">
-            Opening {format(account.opening_balance)} · {account.currency}
+            Opening {format(account.opening_balance)} on {formatDate(account.opening_date)}
           </p>
+          <p className="text-xs text-ink-subtle">{account.currency}</p>
         </div>
 
         <div className="flex flex-wrap gap-1.5">

@@ -195,8 +195,34 @@ export function ReportsPage() {
           ) : monthlyRows.length === 0 ? (
             <EmptyState title="No months in this range" className="py-8" />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[420px] border-collapse text-sm">
+            <>
+              {/* Phones: one card per month, so no four-column money table is squeezed. */}
+              <ul className="divide-y divide-line sm:hidden">
+                {monthlyRows.map((row) => (
+                  <li key={row.month_start} className="flex items-start justify-between gap-3 py-2.5">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-ink">{formatMonth(row.month_start)}</p>
+                      <p className="mt-0.5 text-xs text-ink-muted">
+                        <span className="text-positive">+{format(row.income)}</span>
+                        {' · '}
+                        <span>−{format(row.expenses)}</span>
+                      </p>
+                    </div>
+                    <p
+                      className={
+                        row.net >= 0
+                          ? 'shrink-0 text-sm font-semibold tabular-nums text-ink'
+                          : 'shrink-0 text-sm font-semibold tabular-nums text-critical'
+                      }
+                    >
+                      {format(row.net)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="hidden overflow-x-auto sm:block">
+                <table className="w-full border-collapse text-sm">
                 <caption className="sr-only">Monthly income, expenses and net savings</caption>
                 <thead>
                   <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-subtle">
@@ -224,8 +250,9 @@ export function ReportsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+                </table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

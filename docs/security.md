@@ -121,7 +121,55 @@ the end, and a residue check confirms nothing was left behind.
   header (never `service_role`), caps the date range at 366 days and rows at
   20,000, and sets `Cache-Control: no-store`.
 
-## 8. CSV formula injection
+### Account deletion
+
+The client re-authenticates first: `deleteAccount(currentPassword)` calls
+`supabase.auth.signInWithPassword` with the signed-in email and the typed
+password, and aborts unless GoTrue accepts it. A hijacked session or an
+unattended browser therefore cannot destroy the account, and the password goes
+only to the auth service — never to PostgREST, and never into the RPC. On top of
+that, the dialog stays locked until the user has also typed `DELETE`.
+
+Supabase Auth only deletes users with the `service_role` key, which must never
+reach the browser. SpendWise therefore does the deletion inside Postgres:
+`public.delete_own_account()` is `SECURITY DEFINER` with
+`set search_path = ''`, takes no arguments and derives the target from
+`auth.uid()`, so a caller can only delete their own account. `EXECUTE` is
+revoked from `PUBLIC` and `anon` and granted to `authenticated`; an
+unauthenticated call raises `42501` before touching any row. The function
+removes child rows first (the FKs to accounts and categories are
+`ON DELETE NO ACTION`) and deletes `auth.users` last, which cascades to the
+profile and revokes identities, sessions and refresh tokens. No service-role
+key, and no Edge Function, is required.
+
+## 8. App Lock (device privacy screen)
+
+App Lock is optional and stored only on the device; there is no server-side lock
+column or endpoint. What it stores:
+
+- `pinSalt` (random 16 bytes, base64url) and `pinHash` — PBKDF2-SHA-256, 210,000
+  iterations, 256 bits. The PIN itself is never written anywhere and comparison
+  is length-checked then constant-time.
+- `biometricCredentialId` for an enrolled platform authenticator, plus the
+  auto-lock timeout and the background-lock preference.
+
+Biometrics use WebAuthn `navigator.credentials.create/get` with
+`authenticatorAttachment: 'platform'`, `userVerification: 'required'` and a fresh
+32-byte challenge each time. The app receives only a yes/no assertion result — no
+fingerprint or face template is ever read, stored or transmitted. The biometric
+button is rendered only when
+`PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()` resolves
+true, so unsupported devices never see a misleading fingerprint option.
+
+Honest limitation: this is a local privacy gate. Someone with the unlocked OS
+account, devtools or the raw `localStorage` can disable it, and it cannot stop a
+request made with a stolen session. Financial data is still protected by
+Supabase authentication, RLS and the ownership policies above; the lock exists so
+the numbers are not on screen when the device is handed over. Five wrong PINs
+impose a 30-second cooldown, and "Sign out" is always available from the lock
+screen so a forgotten PIN cannot trap a user.
+
+## 9. CSV formula injection
 
 Every exported cell passes through `escapeCsvCell`:
 

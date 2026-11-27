@@ -17,7 +17,7 @@ import { Modal } from '@/components/ui/modal'
 import { useAccountBalances } from '@/features/accounts/hooks'
 import { useCategories } from '@/features/categories/hooks'
 import { useCurrency } from '@/hooks/use-currency'
-import { todayIso } from '@/lib/dates'
+import { formatDate, todayIso } from '@/lib/dates'
 import { describeError } from '@/lib/errors'
 import { cn } from '@/lib/cn'
 import { useCreateTransaction, useUpdateTransaction } from '../hooks'
@@ -83,7 +83,16 @@ export function TransactionForm({ open, onClose, transaction }: TransactionFormP
 
   const type = watch('type')
   const accountId = watch('account_id')
+  const transactionDate = watch('transaction_date')
   const isTransfer = type === 'transfer'
+
+  /** The selected account's opening date bounds how far back a record may go. */
+  const selectedAccount = useMemo(
+    () => (accounts ?? []).find((account) => account.account_id === accountId),
+    [accounts, accountId],
+  )
+  const openingDate = selectedAccount?.opening_date ?? selectedAccount?.created_at?.slice(0, 10)
+  const beforeOpeningDate = Boolean(openingDate && transactionDate && transactionDate < openingDate)
 
   // Keep the selects valid as accounts/categories load, and drop values that do
   // not belong to the chosen type.
@@ -121,6 +130,14 @@ export function TransactionForm({ open, onClose, transaction }: TransactionFormP
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null)
+
+    if (openingDate && values.transaction_date < openingDate) {
+      setFormError(
+        `${selectedAccount?.name ?? 'This account'} opened on ${formatDate(openingDate)}. Pick that day or later — to record older history, edit the account's opening date first.`,
+      )
+      return
+    }
+
     try {
       const payload: TransactionInput = {
         ...values,
@@ -211,15 +228,33 @@ export function TransactionForm({ open, onClose, transaction }: TransactionFormP
               />
             </Field>
 
-            <Field label="Date" htmlFor="transaction_date" error={errors.transaction_date?.message} required>
+            <Field
+              label="Date"
+              htmlFor="transaction_date"
+              error={
+                errors.transaction_date?.message ??
+                (beforeOpeningDate && openingDate
+                  ? `This account opened on ${formatDate(openingDate)}`
+                  : undefined)
+              }
+              required
+            >
               <Input
                 id="transaction_date"
                 type="date"
-                invalid={Boolean(errors.transaction_date)}
+                min={openingDate}
+                invalid={Boolean(errors.transaction_date) || beforeOpeningDate}
                 {...register('transaction_date')}
               />
             </Field>
           </div>
+
+          {openingDate ? (
+            <p className="text-xs text-ink-subtle">
+              {selectedAccount?.name ?? 'This account'} opened on {formatDate(openingDate)}. Back-dated
+              entries are allowed from that day onwards.
+            </p>
+          ) : null}
 
           <Field label="Title" htmlFor="title" error={errors.title?.message} required>
             <Input

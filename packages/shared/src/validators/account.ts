@@ -6,6 +6,8 @@ export const accountSchema = z.object({
   name: nonEmptyText(1, MAX_NAME_LENGTH, 'Account name'),
   account_type: z.enum(ACCOUNT_TYPES, { errorMap: () => ({ message: 'Choose an account type' }) }),
   opening_balance: signedMoneySchema.default(0),
+  /** The date the opening balance belongs to; transactions may not precede it. */
+  opening_date: isoDateSchema,
   currency: currencyCodeSchema,
 })
 

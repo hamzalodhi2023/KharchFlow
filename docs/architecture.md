@@ -196,9 +196,43 @@ budgets), always in integer minor units.
 five-item bottom bar on phones. Transaction tables become cards under `md`, and
 layouts are built for 320–1440 px with no horizontal page overflow.
 
-**Theme.** Light/dark/system via `.dark` on `<html>`, persisted in
-`localStorage`. The schema has no theme column, so it is intentionally not
-written to the database.
+**Theme.** Ten palettes — five light (Classic Light, Emerald, Ocean Blue,
+Lavender, Warm Sand) and five dark (Classic Dark, Midnight, Dark Emerald, Deep
+Ocean, Graphite) — plus a "match system" mode. A palette is one id applied as
+`data-theme` on `<html>`; every colour in the UI resolves through CSS custom
+properties in `index.css`, so charts, cards, tables, modals, navigation and
+forms all change together and no component hardcodes a colour. `.dark` is
+derived from the chosen palette, never from the OS alone, so `dark:` utilities
+cannot disagree with the tokens. The choice is persisted in `localStorage` and
+applied before the first paint by `applyInitialTheme()` in `main.tsx`; hovering
+a palette in Settings previews it on the live page without saving. The schema
+has no theme column, so it is intentionally not written to the database.
+
+**App Lock.** Settings → Security. A PIN (4–8 digits) is stretched with
+PBKDF2-SHA-256 (210k iterations, random salt) through Web Crypto and only the
+hash plus salt are stored in `localStorage`. Biometrics use WebAuthn with a
+platform authenticator and `userVerification: 'required'`; only the credential id
+is kept, and biometric data never leaves the device. `AppLockGate` replaces the
+authenticated shell with the lock screen (children unmount, the query cache is
+cleared), locking on inactivity, on backgrounding or on demand. It is a privacy
+screen on one device, not an authorisation boundary: Supabase Auth and RLS still
+govern every row.
+
+**Historical records.** Accounts carry an `opening_date`, and transactions may be
+dated on or after it — including back-dated income, expenses and transfers. The
+rule lives in a database trigger, not only in the form, so the API and service
+role obey it too. See `docs/database-schema.md`.
+
+**Installation (PWA).** `public/manifest.webmanifest` declares the name, short
+name, icons, `standalone` display and the brand colours; `public/sw.js` precaches
+the shell, the manifest and the icons, serves `/assets/*` cache-first, and keeps
+navigation requests network-first so a new deploy is picked up on the next load.
+The worker ignores every non-GET, cross-origin and `/rest|/auth|/storage|
+/functions|/realtime` request, so Supabase traffic, tokens and financial rows are
+never written to disk. `lib/pwa.ts` captures `beforeinstallprompt` before React
+mounts (`initPwa()` in `main.tsx`), tracks `appinstalled` and
+`display-mode: standalone`, and falls back to per-platform manual instructions;
+the Settings card simply renders that state.
 
 **CSV export.** `services/reports.ts` calls the `export-report` Edge Function with
 the session token. While that function is undeployed (HTTP 404), it runs the same

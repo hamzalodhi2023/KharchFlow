@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, useRouteError } from 'react-router-dom'
 import { PageLoading } from '@/components/common/loading-state'
 import { AppLayout } from '@/components/layout/app-layout'
+import { AppLockGate } from '@/features/lock/app-lock-gate'
 import { ProtectedRoute, PublicOnlyRoute } from '@/features/auth/protected-route'
 import { LandingPage } from '@/features/landing/landing-page'
 import { Button } from '@/components/ui/button'
@@ -91,7 +92,11 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [
       {
-        element: <AppLayout />,
+        element: (
+          <AppLockGate>
+            <AppLayout />
+          </AppLockGate>
+        ),
         children: [
           { path: '/dashboard', element: suspense(<DashboardPage />) },
           { path: '/transactions', element: suspense(<TransactionsPage />) },

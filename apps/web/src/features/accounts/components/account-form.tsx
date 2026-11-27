@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Field, Input, Select } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
+import { todayIso } from '@/lib/dates'
 import { describeError } from '@/lib/errors'
 import { useCreateAccount, useUpdateAccount } from '../hooks'
 
@@ -42,6 +43,7 @@ export function AccountForm({ open, onClose, account }: AccountFormProps) {
       name: '',
       account_type: 'cash',
       opening_balance: 0,
+      opening_date: todayIso(),
       currency: DEFAULT_CURRENCY,
     },
   })
@@ -55,21 +57,32 @@ export function AccountForm({ open, onClose, account }: AccountFormProps) {
             name: account.name,
             account_type: account.account_type,
             opening_balance: account.opening_balance,
+            opening_date: account.opening_date ?? account.created_at.slice(0, 10),
             currency: account.currency,
           }
-        : { name: '', account_type: 'cash', opening_balance: 0, currency: DEFAULT_CURRENCY },
+        : {
+            name: '',
+            account_type: 'cash',
+            opening_balance: 0,
+            opening_date: todayIso(),
+            currency: DEFAULT_CURRENCY,
+          },
     )
   }, [open, account, reset])
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null)
     try {
-      if (isEditing && account) {
-        await updateAccount.mutateAsync({ id: account.account_id, input: values })
-        toast.success('Account updated')
+      const saved = isEditing
+        ? await updateAccount.mutateAsync({ id: account!.account_id, input: values })
+        : await createAccount.mutateAsync(values)
+
+      if (!saved.opening_date) {
+        toast.warning(
+          'Account saved, but the opening date needs database migration 008 before it can be stored.',
+        )
       } else {
-        await createAccount.mutateAsync(values)
-        toast.success('Account created')
+        toast.success(isEditing ? 'Account updated' : 'Account created')
       }
       onClose()
     } catch (error) {
@@ -133,21 +146,45 @@ export function AccountForm({ open, onClose, account }: AccountFormProps) {
           </Field>
         </div>
 
-        <Field
-          label="Opening balance"
-          htmlFor="opening-balance"
-          error={errors.opening_balance?.message}
-          hint="Use a negative number if the account starts overdrawn."
-          required
-        >
-          <Input
-            id="opening-balance"
-            inputMode="decimal"
-            placeholder="0.00"
-            invalid={Boolean(errors.opening_balance)}
-            {...register('opening_balance')}
-          />
-        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Opening balance"
+            htmlFor="opening-balance"
+            error={errors.opening_balance?.message}
+            hint="The balance on the opening date. Negative if the account starts overdrawn."
+            required
+          >
+            <Input
+              id="opening-balance"
+              inputMode="decimal"
+              placeholder="0.00"
+              invalid={Boolean(errors.opening_balance)}
+              {...register('opening_balance')}
+            />
+          </Field>
+
+          <Field
+            label="Opening date"
+            htmlFor="opening-date"
+            error={errors.opening_date?.message}
+            hint="Transactions can be dated on or after this day."
+            required
+          >
+            <Input
+              id="opening-date"
+              type="date"
+              max={todayIso()}
+              invalid={Boolean(errors.opening_date)}
+              {...register('opening_date')}
+            />
+          </Field>
+        </div>
+
+        <p className="text-xs text-ink-subtle">
+          Opening balance is not a total: it is the real balance on the opening date. Income,
+          expenses and transfers dated after it move that number to your current balance. Choose an
+          earlier opening date to record older history.
+        </p>
       </form>
     </Modal>
   )

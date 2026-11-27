@@ -19,11 +19,13 @@ const variants: Record<ButtonVariant, string> = {
   danger: 'bg-critical text-white shadow-sm hover:bg-critical/90',
 }
 
+// Touch targets are 40px on phones (comfortable to tap) and tighten to the
+// original desktop heights from the `sm` breakpoint.
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3 text-sm',
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-11 px-5 text-base',
-  icon: 'h-9 w-9',
+  sm: 'h-10 px-3 text-sm sm:h-9',
+  md: 'h-11 px-4 text-sm sm:h-10',
+  lg: 'h-12 px-5 text-base sm:h-11',
+  icon: 'h-10 w-10 sm:h-9 sm:w-9',
 }
 
 export function buttonStyles(options: {

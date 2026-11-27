@@ -28,9 +28,16 @@ interface BrandProps {
   to?: string
   className?: string
   showWordmark?: boolean
+  /** Lets tight layouts (the mobile top bar) hide the wordmark without losing the link label. */
+  wordmarkClassName?: string
 }
 
-export function Brand({ to = '/', className, showWordmark = true }: BrandProps) {
+export function Brand({
+  to = '/',
+  className,
+  showWordmark = true,
+  wordmarkClassName,
+}: BrandProps) {
   return (
     <Link
       to={to}
@@ -38,7 +45,9 @@ export function Brand({ to = '/', className, showWordmark = true }: BrandProps) 
       aria-label="SpendWise home"
     >
       <BrandMark />
-      {showWordmark ? <span className="text-lg tracking-tight">SpendWise</span> : null}
+      {showWordmark ? (
+        <span className={cn('text-lg tracking-tight', wordmarkClassName)}>SpendWise</span>
+      ) : null}
     </Link>
   )
 }

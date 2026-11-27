@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "accounts": {
                   Row: {
-                    "account_type": Database["public"]['Enums']["account_type"],"created_at": string,"currency": string,"id": string,"name": string,"opening_balance": number,"updated_at": string,"user_id": string
+                    "account_type": Database["public"]['Enums']["account_type"],"created_at": string,"currency": string,"id": string,"name": string,"opening_balance": number,"opening_date": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_type": Database["public"]['Enums']["account_type"],"created_at"?: string,"currency"?: string,"id"?: string,"name": string,"opening_balance"?: number,"updated_at"?: string,"user_id": string
+                    "account_type": Database["public"]['Enums']["account_type"],"created_at"?: string,"currency"?: string,"id"?: string,"name": string,"opening_balance"?: number,"opening_date"?: string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "account_type"?: Database["public"]['Enums']["account_type"],"created_at"?: string,"currency"?: string,"id"?: string,"name"?: string,"opening_balance"?: number,"updated_at"?: string,"user_id"?: string
+                    "account_type"?: Database["public"]['Enums']["account_type"],"created_at"?: string,"currency"?: string,"id"?: string,"name"?: string,"opening_balance"?: number,"opening_date"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -140,7 +140,7 @@ isOneToOne: false
           Views: {
             "account_balances": {
                   Row: {
-                    "account_id": string,"account_type": Database["public"]['Enums']["account_type"],"created_at": string,"currency": string,"current_balance": number | null,"expense_total": number | null,"income_total": number | null,"name": string,"opening_balance": number,"transaction_count": number | null,"transfer_in_total": number | null,"transfer_out_total": number | null,"updated_at": string,"user_id": string
+                    "account_id": string,"account_type": Database["public"]['Enums']["account_type"],"created_at": string,"currency": string,"current_balance": number | null,"expense_total": number | null,"income_total": number | null,"name": string,"opening_balance": number,"opening_date": string,"transaction_count": number | null,"transfer_in_total": number | null,"transfer_out_total": number | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -202,6 +202,9 @@ isOneToOne: false
 { Args: { "p_category_id": string,"p_reassign_to_category_id"?: string }; Returns: {
               "budgets_reassigned": number,"transactions_reassigned": number
             }[]
+                           },
+"delete_own_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "get_budget_utilization":
 { Args: { "p_as_of"?: string }; Returns: {

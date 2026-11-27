@@ -12,12 +12,24 @@ to it.
 | Phase | Scope | State |
 | --- | --- | --- |
 | **1 — Backend** | PostgreSQL schema, RLS, functions, triggers, Edge Function, docs, verification tooling | Applied to the live project; `db lint` clean; 49/49 direct-DB and 31/31 live-API checks pass |
-| **2 — Frontend** | React + Vite + Tailwind app, all pages, TanStack Query, charts | Implemented; 30 unit/component tests and a production build pass |
+| **2 — Frontend** | React + Vite + Tailwind app, all pages, TanStack Query, charts, ten themes, App Lock, installable PWA | Implemented; 52 unit/component tests and a production build pass |
 
 Migrations 001–006 are applied to the project `gpnnjaytrvzmgdxryaal`, and
-`apps/web/src/types/database.types.ts` is generated from it. The `export-report`
-Edge Function is deliberately **not deployed** yet; the client detects that at
-runtime and generates CSV exports itself under RLS.
+`apps/web/src/types/database.types.ts` was generated from it and then extended by
+hand for the two pending columns/objects below. Migrations
+`007_delete_account.sql` and `008_account_opening_date.sql` are included in the
+repository but have **not been applied yet** — applying them needs the project
+owner's approval:
+
+- Until 007 is applied, Settings shows "Account deletion is not enabled on this
+deployment yet."
+- Until 008 is applied, accounts save without an opening date. The form says so
+  with a warning instead of failing, balances still come from the existing view,
+  and back-dated transactions remain limited by the old rule. The browser-side
+  date validation is already active.
+
+The `export-report` Edge Function is deliberately **not deployed** yet; the
+client detects that at runtime and generates CSV exports itself under RLS.
 
 ## What the backend provides
 
@@ -35,6 +47,9 @@ runtime and generates CSV exports itself under RLS.
   spending categories, monthly trends, budget utilization.
 - **Safe category deletion** — categories in use require a same-type
   reassignment, applied in one transaction.
+- **Self-service account deletion** — a `SECURITY DEFINER` RPC scoped to
+  `auth.uid()` erases the caller's rows and their `auth.users` record, so no
+  service-role key is needed anywhere in the app.
 - **Atomic transfers** through `create_transfer` with explicit ownership checks.
 - **Profile provisioning trigger** on `auth.users`, plus email sync.
 - **CSV export Edge Function** that runs with the caller's JWT (no service role)
@@ -78,7 +93,9 @@ SpendWise/
 │   │   ├── 003_database_functions.sql
 │   │   ├── 004_triggers.sql
 │   │   ├── 005_seed_categories.sql
-│   │   └── 006_indexes.sql
+│   │   ├── 006_indexes.sql
+│   │   ├── 007_delete_account.sql
+│   │   └── 008_account_opening_date.sql
 │   ├── functions/
 │   │   ├── _shared/{cors,csv}.ts
 │   │   └── export-report/index.ts
@@ -262,10 +279,19 @@ npm run typecheck && npm test && npm run check:sql
   category reassignment, cross-user read/write/spoof attempts, `anon` denial and
   system-category protection.
 
-- `apps/web/src/**/*.test.{ts,tsx}` — 30 frontend tests with Vitest + React Testing
+- `apps/web/src/**/*.test.{ts,tsx}` — 52 frontend tests with Vitest + React Testing
   Library: decimal-safe money math, calendar-date edges (leap February), error
-  translation, pagination, theme persistence, route guards and transaction-form
-  validation (including the transfer destination rule).
+  translation, pagination, route guards, transaction-form validation (including
+  the transfer destination rule), the delete-account confirmation flow (password
+  plus typed `DELETE` confirmation, success, wrong password, permission
+  failure), the install-app card (unsupported browser, manual Add to Home Screen
+  steps, native prompt, installed state), the theme catalogue (five light + five
+  dark palettes, a CSS token block per palette, legacy-value migration,
+  palette-derived mode, persistence and per-mode restore) and App Lock (salted
+  PBKDF2 hash only, wrong or too-short PIN rejection, locked-on-reload, in-memory
+  lock/unlock, credential retention across a PIN change, settings clamping,
+  disable, and biometrics correctly reported unavailable where WebAuthn is
+  missing).
 
 Verified against the live project: `supabase db lint` reports no schema errors,
 `npm run verify:db` passes 49/49 checks inside a rolled-back transaction and
@@ -280,7 +306,16 @@ its throwaway users). See `docs/security.md`.
 - **Frontend** — `npm run build:web` emits static files in `apps/web/dist` for any
   static host (Vercel Hobby fits), with `VITE_SUPABASE_URL` and
   `VITE_SUPABASE_PUBLISHABLE_KEY` set at build time. The host must serve
-  `index.html` for unknown paths so client-side routes resolve.
+  `index.html` for unknown paths so client-side routes resolve. A single
+  `apps/web/vercel.json` holds the SPA rewrite
+  `{"source": "/(.*)", "destination": "/index.html"}`; it lives beside the
+  Vite app because Vercel reads `vercel.json` from the project's **Root
+  Directory**, which is set to `apps/web` (the repository root has no `build`
+  script, so a root-directory project could not build).
+- **PWA files** — `manifest.webmanifest`, `sw.js` and `icons/*` are published from
+  `apps/web/public`, so they are served from the site root with no extra host
+  configuration. Installation needs HTTPS; `localhost` is exempt. Bump
+  `CACHE_NAME` in `sw.js` whenever the precached shell changes.
 
 ## Security
 
@@ -332,17 +367,59 @@ Public routes: `/` (landing), `/sign-in`, `/sign-up`, `/forgot-password`,
   monthly-budget rule.
 - **Money** — all arithmetic goes through integer minor units (`src/lib/money.ts`);
   displayed totals come from database views and RPCs, never from summed lists.
-- **Theme** — light/dark/system, stored in `localStorage` because the schema has
-  no theme column.
+- **Theme** — five light palettes (Classic Light, Emerald, Ocean Blue, Lavender,
+  Warm Sand) and five dark palettes (Classic Dark, Midnight, Dark Emerald, Deep
+  Ocean, Graphite), plus system mode. Settings → Appearance previews a palette on
+  hover and saves it on click; the top-bar switch restores the last palette used
+  in each mode. Stored in `localStorage` because the schema has no theme column
+  and applied before first paint so a reload never flashes the wrong colours.
+- **App Lock** — Settings → Security. Optional PIN (4–8 digits, PBKDF2-SHA-256
+  hash only) with optional device biometrics through WebAuthn platform
+  authenticators (`userVerification: 'required'`). Locks on inactivity, when the
+  app goes to the background, or on demand. While locked the authenticated shell
+  is unmounted and the query cache is cleared. The lock is a privacy screen on
+  that device; Supabase Auth and RLS remain the security boundary, and biometric
+  data is never stored.
+- **Historical accounts and transactions** — every account has an opening date,
+  so an account added today can still carry records from before today. The
+  opening balance means the balance *on* that date, and the current balance is
+  derived from movements dated on or after it. Editing an opening date or balance
+  recalculates every balance, budget and report.
+- **Install app (PWA)** — Settings → Preferences. A web app manifest, 192/512
+  icons (plus a maskable icon and an iOS touch icon) and a service worker make
+  SpendWise installable on Android, iOS/iPadOS, Windows, Linux and macOS. The
+  card calls the captured `beforeinstallprompt` event when the browser offers one
+  and otherwise shows that browser's own steps (Share → Add to Home Screen,
+  File → Add to Dock, menu → Install this site as an app). `appinstalled` and
+  `display-mode: standalone` keep the state accurate.
+- **Delete account** — Settings → Security. The dialog warns the deletion is
+  permanent and requires both the current password and a typed `DELETE` before
+  the button unlocks. The password is re-checked with Supabase Auth
+  (`signInWithPassword`), then the `delete_own_account` RPC runs, the session and
+  query cache are cleared, and the app redirects to the landing page with a
+  success toast.
 
 ### Known frontend limitations
 
 - The `accounts` table has no description column, so accounts are described by
   name, type, currency and opening balance only.
-- Theme, and nothing else, is device-local. Currency and timezone are persisted
-  on `profiles`.
+- Theme and App Lock are device-local (the schema has no columns for either).
+  Currency and timezone are persisted on `profiles`.
 - Email links (confirmation, password reset) need the app origin in Supabase's
   redirect allowlist; otherwise the link falls back to the project's Site URL.
+- Account deletion requires migration `007_delete_account.sql` to be applied;
+  until then the RPC is missing and the dialog reports that deletion is not
+  enabled on the deployment.
+- Migration `008_account_opening_date.sql` is not applied yet, so opening dates
+  are collected and validated in the browser but not persisted. The card keeps
+  showing the account's creation date until the migration runs.
+- App Lock protects the screen, not the account: it cannot resist someone with
+  access to the unlocked device profile, and it is deliberately not a substitute
+  for signing out.
 - The CSV export prefers the `export-report` Edge Function but falls back to a
   browser-generated file (same RLS-scoped query) while the function is undeployed.
-- Currency formatting follows the profile's currency; there is no conversion.
+- Currency formatting follows the profile's currency; there is no conversion, and
+  the combined balance warns when accounts use more than one currency.
+- The service worker caches only the app shell, manifest, icons and hashed
+  assets. Financial data is never cached: an installed app that is offline can
+  open the shell but cannot load or save records until the connection returns.

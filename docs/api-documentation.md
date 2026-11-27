@@ -70,6 +70,21 @@ await supabase.from('transactions').insert({
 `user_id` must equal the caller; RLS rejects anything else. The client still
 sends it because the column is `NOT NULL`, but it is never trusted.
 
+`transaction_date` may be historical. It must be on or after the account's
+`opening_date` (and, for a transfer, on or after the destination's opening date);
+the database enforces this with `23514`, so back-dating is possible without ever
+producing a balance that contradicts the account's history.
+
+### Create and edit accounts
+
+`accounts` accepts `opening_balance` and `opening_date` (migration 008). The
+opening balance is the real balance **on** the opening date, not a cached total —
+`account_balances` derives `current_balance` from the movements dated on or after
+that day. Changing either value recalculates balances, budgets and every report;
+no recomputation is triggered from the client. Until migration 008 is applied,
+`opening_date` is omitted by the service (detected from `PGRST204`/`42703`) and
+the form reports that the date was not stored.
+
 ### Create a transfer (atomic, RPC)
 
 ```ts
@@ -82,8 +97,10 @@ const { data, error } = await supabase.rpc('create_transfer', {
 })
 ```
 
-Rejected cases: same account, non-positive amount, unknown or foreign account.
-A transfer writes exactly one row and never appears in income/expense totals.
+Rejected cases: same account, non-positive amount, unknown or foreign account, a
+date before either account's opening date, or two accounts with different
+currencies. A transfer writes exactly one row and never appears in income/expense
+totals.
 
 ### Delete a category safely
 
@@ -99,6 +116,30 @@ System categories always fail with `42501`. If one of the category's budgets
 would overlap a budget the replacement already has for that period, the call
 fails with `23P01` before writing anything — surface it as "That category has a
 budget for this period; pick a different replacement" and let the user retry.
+
+### Delete your own account
+
+```ts
+// 1. Re-authenticate: GoTrue verifies the password, so a stolen session alone
+//    cannot delete the account. Invalid credentials are the only case reported
+//    as a wrong password; rate limits and network errors surface unchanged.
+await supabase.auth.signInWithPassword({ email: user.email, password: currentPassword })
+
+// 2. No arguments: the database uses auth.uid(), never a client-supplied id.
+await supabase.rpc('delete_own_account')
+
+// 3. The auth row is gone, so only the local session can be cleared.
+await supabase.auth.signOut({ scope: 'local' })
+```
+
+Requires migration `007_delete_account.sql`. The function removes the caller's
+transactions, budgets, accounts, custom categories and profile, then the
+`auth.users` row, so every session and refresh token for that user is revoked.
+It returns `void`; call it only after the current password has been verified and
+the user has typed `DELETE`. An unauthenticated caller gets `42501`, and a
+deployment without the migration returns `PGRST202` ("function not found"). No
+service-role key is involved. Passwords are only ever sent to GoTrue, never to
+PostgREST, and the RPC itself takes no password argument.
 
 ## 3. Analytics RPCs
 
@@ -185,7 +226,7 @@ covered by unit tests.
 | `42501` | permission denied / not owner | "You do not have access to this record" |
 | `23503` | referenced record in use | offer reassignment / explain |
 | `23505` | duplicate (e.g. account name) | inline field error |
-| `23514` | check constraint failed | show validation message |
+| `23514` | check constraint failed (including "date before the account opening date" and "different currencies in a transfer") | show validation message |
 | `23P01` | overlapping budget (insert/update, or a `delete_category` reassignment) | "A budget already covers this period" |
 | `22023` | invalid argument (transfer shape) | inline form error |
 | `P0002` | record not found | empty/404 state |

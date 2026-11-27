@@ -48,6 +48,7 @@ export function AccountsPage() {
 
   const rows = accounts ?? []
   const total = sumMoney(rows.map((account) => account.current_balance))
+  const currencies = new Set(rows.map((account) => account.currency))
 
   return (
     <div className="space-y-5">
@@ -98,6 +99,12 @@ export function AccountsPage() {
             <span className="text-xs text-ink-subtle">
               across {rows.length} {rows.length === 1 ? 'account' : 'accounts'}
             </span>
+            {currencies.size > 1 ? (
+              <span className="w-full text-xs text-caution">
+                These accounts use different currencies ({[...currencies].join(', ')}). The combined
+                figure adds them without conversion, so read each balance individually.
+              </span>
+            ) : null}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
