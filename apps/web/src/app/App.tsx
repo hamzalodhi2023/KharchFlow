@@ -4,6 +4,7 @@ import { AlertTriangle } from 'lucide-react'
 import { AuthProvider } from '@/features/auth/auth-context'
 import { OfflineSyncProvider } from '@/offline/context'
 import { NotificationBridge } from '@/features/notifications/notification-bridge'
+import { AppErrorBoundary } from '@/components/common/error-boundary'
 import { supabaseConfigError } from '@/lib/supabase'
 import { ThemeProvider } from './providers/theme-provider'
 import { QueryProvider } from './providers/query-provider'
@@ -41,7 +42,9 @@ export function App() {
         <AuthProvider>
           <OfflineSyncProvider>
             <NotificationBridge />
-            <RouterProvider router={router} />
+            <AppErrorBoundary>
+              <RouterProvider router={router} />
+            </AppErrorBoundary>
             <Toaster
               position="top-right"
               richColors

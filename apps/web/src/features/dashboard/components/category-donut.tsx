@@ -35,7 +35,12 @@ export function CategoryDonut({ data }: { data: CategoryBreakdownRow[] }) {
 
   return (
     <div className="flex h-full flex-col gap-3 sm:flex-row sm:items-center">
-      <div className="relative mx-auto h-full min-h-40 w-full max-w-[240px] flex-1">
+      {/*
+        A percentage height inside a `h-auto` parent resolves to `auto`, and
+        Recharts renders nothing for a zero-height container — so the phone
+        gets a definite height here while the card keeps growing around it.
+      */}
+      <div className="relative mx-auto h-[200px] w-full max-w-[240px] flex-none sm:h-full sm:flex-1">
         {header}
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>

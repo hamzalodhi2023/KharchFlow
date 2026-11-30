@@ -37,6 +37,7 @@ import {
   isOffline,
 } from './errors'
 import { getSyncStatus, updateSyncStatus } from './status'
+import { replayRpc } from './rpc'
 
 const PAGE_SIZE = 1000
 const inflight = new Map<string, Promise<void>>()
@@ -51,11 +52,15 @@ export async function refreshCounts(userId: string): Promise<void> {
 
 async function applyOperation(op: OutboxOp): Promise<void> {
   if (op.table === 'rpc') {
-    const { error } = await supabase.rpc(op.rpcName as never, (op.payload ?? {}) as never)
-    if (error) throw error
+    await replayRpc(op.rpcName ?? '', op.payload)
     return
   }
 
+  // A queued row is plain JSON, so its shape cannot be re-derived from the
+  // generated table types here. The cast below is confined to these two lines:
+  // the row was produced by a fully typed call site, it is replayed with the
+  // caller's own JWT under RLS, and Postgres re-checks every column and CHECK
+  // constraint before anything is written.
   const table = op.table
 
   if (op.kind === 'insert') {
@@ -167,9 +172,8 @@ export async function pullAll(userId: string): Promise<void> {
 }
 
 async function runSync(userId: string): Promise<void> {
-  await refreshCounts(userId)
-
   if (isOffline()) {
+    await refreshCounts(userId)
     updateSyncStatus({ phase: 'offline', error: null, online: false })
     return
   }
@@ -181,7 +185,6 @@ async function runSync(userId: string): Promise<void> {
     await pullAll(userId)
     const at = new Date().toISOString()
     await writeMeta(userId, 'lastSyncAt', at)
-    await writeMeta(userId, 'pullComplete', true)
     updateSyncStatus({ phase: 'idle', lastSyncedAt: at, error: null, online: true })
   } catch (error) {
     if (isNetworkError(error)) {
@@ -209,8 +212,9 @@ export function syncNow(userId: string): Promise<void> {
 }
 
 /**
- * Called when the app starts or the signed-in user changes. Pulls once per
- * device so offline reads work after the first online visit.
+ * Called when the app starts or the signed-in user changes: restore the local
+ * sync status, then run one full sync (push the outbox, pull the server copy)
+ * so offline reads work without waiting for the first user interaction.
  */
 export async function hydrateMirror(userId: string): Promise<void> {
   updateSyncStatus({ online: !isOffline() })
@@ -223,11 +227,8 @@ export async function hydrateMirror(userId: string): Promise<void> {
     return
   }
 
-  const pulled = await readMeta<boolean>(userId, 'pullComplete')
-  if (!pulled) {
-    await syncNow(userId)
-    return
-  }
+  // One pass is enough: `runSync` always flushes the outbox and then pulls,
+  // whether or not this device has ever pulled before.
   await syncNow(userId)
 }
 

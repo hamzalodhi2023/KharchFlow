@@ -304,14 +304,9 @@ export async function deleteAccountWithData(params: {
 
   if (!isOffline()) {
     try {
-      const { data, error } = await supabase.rpc(
-        'delete_account_with_data' as never,
-        rpcArgs as never,
-      )
+      const { data, error } = await supabase.rpc('delete_account_with_data', rpcArgs)
       if (error) throw error
-      const row = (
-        data as unknown as { deleted_transactions: number; moved_transactions: number }[] | null
-      )?.[0]
+      const row = data?.[0]
       return {
         deleted_transactions: Number(row?.deleted_transactions ?? 0),
         moved_transactions: Number(row?.moved_transactions ?? 0),
@@ -350,7 +345,7 @@ export async function deleteAccountWithData(params: {
     payload: rpcArgs,
     rowId: params.id,
     server: async () => {
-      const { error } = await supabase.rpc('delete_account_with_data' as never, rpcArgs as never)
+      const { error } = await supabase.rpc('delete_account_with_data', rpcArgs)
       if (error) throw error
     },
   })

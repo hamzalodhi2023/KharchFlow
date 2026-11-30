@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpendWise — Spending by category responsive harness</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #f4f5f7;
+        font: 14px/1.4 system-ui, -apple-system, sans-serif;
+        color: #111827;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 4px;
+      }
+      p {
+        margin: 0 0 12px;
+        color: #6b7280;
+      }
+      h2 {
+        font-size: 13px;
+        font-weight: 600;
+        margin: 18px 0 6px;
+        color: #374151;
+      }
+      iframe {
+        display: block;
+        border: 1px solid #d1d5db;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Spending by category — responsive harness</h1>
+    <p>
+      Each frame renders the real <code>ChartContainer</code> + <code>CategoryDonut</code> card
+      markup at one viewport width.
+    </p>
+    <div id="frames"></div>
+    <script>
+      const widths = [320, 360, 375, 390, 430, 640, 1024]
+      document.getElementById('frames').innerHTML = widths
+        .map(
+          (width) =>
+            '<h2>' +
+            width +
+            'px</h2><iframe src="/chart-frame.html?w=' +
+            width +
+            '" width="' +
+            width +
+            '" height="620" title="' +
+            width +
+            'px"></iframe>',
+        )
+        .join('')
+    </script>
+  </body>
+</html>

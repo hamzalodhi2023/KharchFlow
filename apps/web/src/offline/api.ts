@@ -22,6 +22,7 @@ import {
   type TableName,
 } from './db'
 import { refreshCounts, syncNow } from './sync'
+import type { ReplayableRpc } from './rpc'
 import { getSyncStatus, updateSyncStatus } from './status'
 import {
   errorMessage,
@@ -199,7 +200,7 @@ export async function runDelete(params: {
 /** Record a server-side RPC for later replay (used by atomic deletes). */
 export async function queueRpc(params: {
   userId: string
-  rpcName: string
+  rpcName: ReplayableRpc
   payload: Record<string, unknown>
   rowId: string
   server: () => Promise<void>

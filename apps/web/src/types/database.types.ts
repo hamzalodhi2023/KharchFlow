@@ -198,6 +198,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"delete_account_with_data":
+{ Args: { "p_account_id": string,"p_transfer_to_account_id"?: string | null }; Returns: {
+              "deleted_transactions": number,"moved_transactions": number
+            }[]
+                           },
 "delete_category":
 { Args: { "p_category_id": string,"p_reassign_to_category_id"?: string }; Returns: {
               "budgets_reassigned": number,"transactions_reassigned": number
