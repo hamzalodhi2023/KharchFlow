@@ -12,7 +12,6 @@
  * Biometric data and templates never leave the device's authenticator, so they
  * are never stored, read or transmitted by this app.
  */
-
 export interface AppLockConfig {
   version: 1
   pinSalt: string
@@ -55,7 +54,18 @@ export function isValidPin(pin: string): boolean {
 function toBase64Url(bytes: Uint8Array): string {
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  const base64 = btoa(binary)
+  // Base64url: replace + with - and / with _, strip trailing =
+  let result = ''
+  for (let i = 0; i < base64.length; i += 1) {
+    const c = base64[i]
+    if (c === '+') result += '-'
+    else if (c === '/') result += '_'
+    else result += c
+  }
+  // Strip trailing equals signs
+  while (result.endsWith('=')) result = result.slice(0, -1)
+  return result
 }
 
 function fromBase64Url(value: string): Uint8Array {
@@ -162,15 +172,15 @@ export interface AppLockState {
   config: AppLockConfig | null
 }
 
+let state: AppLockState = initialState()
+const listeners = new Set<() => void>()
+
 function initialState(): AppLockState {
   const config = readAppLockConfig()
   // Reloads and browser restarts always start locked: an unlock is never
   // persisted, so closing the app cannot leave it open by accident.
   return { enabled: Boolean(config), locked: Boolean(config), config }
 }
-
-let state: AppLockState = initialState()
-const listeners = new Set<() => void>()
 
 function emit(): void {
   for (const listener of listeners) listener()
@@ -195,6 +205,10 @@ export function resetAppLockStateForTests(): void {
   state = initialState()
   emit()
 }
+
+/* -------------------------------------------------------------------------- */
+/* API: enable, verify, update, disable                                       */
+/* -------------------------------------------------------------------------- */
 
 export async function enableAppLock(pin: string): Promise<void> {
   if (!isValidPin(pin)) throw new Error('Enter a PIN of 4 to 8 digits.')
@@ -272,11 +286,7 @@ export function isWebAuthnSupported(): boolean {
   return typeof window !== 'undefined' && typeof window.PublicKeyCredential !== 'undefined'
 }
 
-/**
- * True only when the device exposes a *user-verifying platform authenticator*
- * (Touch ID, Face ID, Windows Hello, Android biometrics). A security key or a
- * PIN-only flow returns false, so no fingerprint button is ever shown wrongly.
- */
+/** True only when the device exposes a *user-verifying platform authenticator */
 export async function isPlatformBiometricAvailable(): Promise<boolean> {
   if (!isWebAuthnSupported()) return false
   const check = window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable
@@ -290,7 +300,7 @@ export async function isPlatformBiometricAvailable(): Promise<boolean> {
 
 function relyingPartyId(): string {
   const host = window.location.hostname
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith('[')) {
+  if (/^\\d{1,3}(\\.\\d{1,3}){3}$/.test(host) || host.startsWith('[')) {
     throw new Error('Biometrics need an https:// domain or localhost — IP addresses are not valid.')
   }
   return host
@@ -300,10 +310,7 @@ function randomChallenge(): Uint8Array {
   return globalThis.crypto.getRandomValues(new Uint8Array(32))
 }
 
-/**
- * Registers the device's platform authenticator with user verification
- * required. Returns only the credential id; the biometric stays on the device.
- */
+/** Registers the device's platform authenticator with user verification required. Returns only the credential id; the biometric stays on the device. */
 export async function enrollPlatformBiometric(label: string): Promise<string> {
   if (!isWebAuthnSupported()) throw new Error('This browser does not support biometric sign-in.')
   const available = await isPlatformBiometricAvailable()
@@ -336,10 +343,7 @@ export async function enrollPlatformBiometric(label: string): Promise<string> {
   return toBase64Url(new Uint8Array(credential.rawId))
 }
 
-/**
- * Asks the platform authenticator to verify the user. Resolves true only for a
- * successful user-verifying assertion; cancellation and failures resolve false.
- */
+/** Asks the platform authenticator to verify the user. Resolves true only for a successful user-verifying assertion; cancellation and failures resolve false. */
 export async function verifyPlatformBiometric(): Promise<boolean> {
   const credentialId = state.config?.biometricCredentialId
   if (!credentialId || !isWebAuthnSupported()) return false

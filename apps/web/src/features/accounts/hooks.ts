@@ -2,7 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AccountInput } from '@spendwise/shared'
 import { invalidateFinancialData } from '@/lib/invalidate'
 import { queryKeys } from '@/lib/query-client'
-import { createAccount, deleteAccount, fetchAccountBalances, updateAccount } from '@/services/accounts'
+import {
+  createAccount,
+  deleteAccountWithData,
+  fetchAccountBalances,
+  updateAccount,
+  type AccountDeleteMode,
+} from '@/services/accounts'
 
 export function useAccountBalances() {
   return useQuery({
@@ -30,7 +36,11 @@ export function useUpdateAccount() {
 export function useDeleteAccount() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => deleteAccount(id),
+    mutationFn: (params: {
+      id: string
+      mode: AccountDeleteMode
+      moveToAccountId?: string | null
+    }) => deleteAccountWithData(params),
     onSuccess: () => invalidateFinancialData(client),
   })
 }

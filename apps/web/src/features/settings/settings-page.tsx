@@ -23,7 +23,7 @@ import { ErrorState } from '@/components/common/error-state'
 import { PageHeader } from '@/components/layout/page-header'
 import { useAuth } from '@/features/auth/auth-context'
 import { useProfileQuery, useUpdateProfile } from '@/features/auth/hooks'
-import { signOut } from '@/features/auth/api'
+import { signOutSafely } from '@/features/auth/sign-out'
 import { changePassword, deleteAccount } from '@/services/profile'
 import { DeleteAccountCard } from './components/delete-account-card'
 import { AppLockCard } from './components/app-lock-card'
@@ -114,10 +114,16 @@ export function SettingsPage() {
 
   const handleSignOut = async () => {
     try {
-      await signOut()
+      const { pending } = await signOutSafely()
       client.clear()
       navigate('/sign-in', { replace: true })
-      toast.success('Signed out')
+      if (pending > 0) {
+        toast.warning(
+          `${pending} ${pending === 1 ? 'change is' : 'changes are'} saved on this device and will sync after you sign in again.`,
+        )
+      } else {
+        toast.success('Signed out')
+      }
     } catch (signOutError) {
       toast.error(describeError(signOutError, 'Could not sign out.'))
     }
@@ -172,6 +178,7 @@ export function SettingsPage() {
             onClick={() => selectTab(item.key)}
             className={cn(
               'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+        'shrink-0',
               tab === item.key ? 'bg-brand-soft text-brand' : 'text-ink-muted hover:text-ink',
             )}
           >

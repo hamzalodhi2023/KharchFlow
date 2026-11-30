@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 import { Plus, Wallet } from 'lucide-react'
 import type { AccountBalance } from '@spendwise/shared'
 import { Button } from '@/components/ui/button'
-import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState } from '@/components/common/empty-state'
 import { ErrorState } from '@/components/common/error-state'
 import { PageLoading } from '@/components/common/loading-state'
@@ -14,7 +13,9 @@ import { useCurrency } from '@/hooks/use-currency'
 import { sumMoney } from '@/lib/money'
 import { AccountCard } from './components/account-card'
 import { AccountForm } from './components/account-form'
+import { DeleteAccountDialog } from './components/delete-account-dialog'
 import { useAccountBalances, useDeleteAccount } from './hooks'
+import type { AccountDeleteMode } from '@/services/accounts'
 
 export function AccountsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -35,11 +36,27 @@ export function AccountsPage() {
     setSearchParams(next, { replace: true })
   }, [searchParams, setSearchParams])
 
-  const handleDelete = async () => {
+  const handleDelete = async (mode: AccountDeleteMode, moveToAccountId: string | null) => {
     if (!deleting) return
     try {
-      await deleteAccount.mutateAsync(deleting.account_id)
-      toast.success('Account deleted')
+      const result = await deleteAccount.mutateAsync({
+        id: deleting.account_id,
+        mode,
+        moveToAccountId,
+      })
+      if (result.queued) {
+        toast.success('Account deleted on this device — it will sync when you are back online.')
+      } else if (result.moved_transactions > 0) {
+        toast.success(
+          `Account deleted. ${result.moved_transactions} ${result.moved_transactions === 1 ? 'transaction was' : 'transactions were'} moved.`,
+        )
+      } else if (result.deleted_transactions > 0) {
+        toast.success(
+          `Account and ${result.deleted_transactions} linked ${result.deleted_transactions === 1 ? 'transaction' : 'transactions'} deleted.`,
+        )
+      } else {
+        toast.success('Account deleted')
+      }
       setDeleting(null)
     } catch (deleteError) {
       toast.error(describeError(deleteError, 'Could not delete the account.'))
@@ -132,24 +149,12 @@ export function AccountsPage() {
         }}
       />
 
-      <ConfirmDialog
+      <DeleteAccountDialog
         open={Boolean(deleting)}
-        title="Delete account?"
-        description={
-          <>
-            <span className="font-medium text-ink">{deleting?.name}</span> will be removed.
-            {deleting && deleting.transaction_count > 0 ? (
-              <span className="mt-2 block text-caution">
-                This account has {deleting.transaction_count} transaction
-                {deleting.transaction_count === 1 ? '' : 's'}. Delete or move those first — the database
-                protects accounts that are still in use.
-              </span>
-            ) : null}
-          </>
-        }
-        confirmLabel="Delete account"
+        account={deleting}
+        otherAccounts={rows.filter((row) => row.account_id !== deleting?.account_id)}
         isPending={deleteAccount.isPending}
-        onConfirm={handleDelete}
+        onConfirm={(mode, moveToAccountId) => void handleDelete(mode, moveToAccountId)}
         onClose={() => setDeleting(null)}
       />
     </div>

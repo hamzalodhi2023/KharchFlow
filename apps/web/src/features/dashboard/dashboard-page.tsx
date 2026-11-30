@@ -77,6 +77,8 @@ export function DashboardPage() {
   const accountList = accounts.data ?? []
   const hasAccounts = accountList.length > 0
   const summaryData = summary.data
+  // Opening balances are shown on their own line and never mixed into income.
+  const openingTotal = sumMoney(accountList.map((account) => account.opening_balance))
 
   return (
     <div className="space-y-5">
@@ -147,6 +149,46 @@ export function DashboardPage() {
           tone="neutral"
         />
       </div>
+
+      {hasAccounts ? (
+        <Card>
+          <CardHeader
+            title="Opening balance"
+            description="What your accounts already held on their opening dates."
+            action={<Badge tone="neutral">Not income</Badge>}
+          />
+          <CardContent className="grid gap-4 pt-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:items-center">
+            <div className="min-w-0">
+              <p className="truncate text-2xl font-semibold tabular-nums text-ink" title={format(openingTotal)}>
+                {format(openingTotal)}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                Kept separate from income, expenses and savings. A current balance is the opening
+                balance plus every movement dated on or after the opening date — so it is never counted
+                twice.
+              </p>
+            </div>
+            <ul className="divide-y divide-line sm:border-l sm:border-line sm:pl-4">
+              {accountList.slice(0, 4).map((account) => (
+                <li key={account.account_id} className="flex items-center justify-between gap-3 py-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-ink">{account.name}</p>
+                    <p className="text-xs text-ink-subtle">Opening on {formatDate(account.opening_date)}</p>
+                  </div>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">
+                    {format(account.opening_balance)}
+                  </span>
+                </li>
+              ))}
+              {accountList.length > 4 ? (
+                <li className="py-2 text-xs text-ink-subtle">
+                  and {accountList.length - 4} more {accountList.length - 4 === 1 ? 'account' : 'accounts'}
+                </li>
+              ) : null}
+            </ul>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <ChartContainer

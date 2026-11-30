@@ -2,6 +2,7 @@ import { RouterProvider } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { AlertTriangle } from 'lucide-react'
 import { AuthProvider } from '@/features/auth/auth-context'
+import { OfflineSyncProvider } from '@/offline/context'
 import { supabaseConfigError } from '@/lib/supabase'
 import { ThemeProvider } from './providers/theme-provider'
 import { QueryProvider } from './providers/query-provider'
@@ -37,13 +38,15 @@ export function App() {
     <ThemeProvider>
       <QueryProvider>
         <AuthProvider>
-          <RouterProvider router={router} />
-          <Toaster
-            position="top-right"
-            richColors
-            closeButton
-            toastOptions={{ className: 'text-sm' }}
-          />
+          <OfflineSyncProvider>
+            <RouterProvider router={router} />
+            <Toaster
+              position="top-right"
+              richColors
+              closeButton
+              toastOptions={{ className: 'text-sm' }}
+            />
+          </OfflineSyncProvider>
         </AuthProvider>
       </QueryProvider>
     </ThemeProvider>

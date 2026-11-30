@@ -1,11 +1,15 @@
 import { supabase } from '@/lib/supabase'
 
 /**
- * Resolve the signed-in user id for insert payloads. RLS still enforces
- * ownership server-side: this value is a formality, never an authorization
- * decision.
+ * Resolve the signed-in user id for insert payloads. `getSession` reads the
+ * persisted session first, so this still works offline; RLS remains the real
+ * authorization boundary server-side.
  */
 export async function requireUserId(): Promise<string> {
+  const { data: sessionData } = await supabase.auth.getSession()
+  const cached = sessionData.session?.user.id
+  if (cached) return cached
+
   const { data, error } = await supabase.auth.getUser()
   if (error || !data.user) {
     throw new Error('Your session has expired. Please sign in again.')

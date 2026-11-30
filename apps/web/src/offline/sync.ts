@@ -1,0 +1,250 @@
+/**
+ * Synchronisation engine.
+ *
+ * Two directions, one honest state:
+ *   push the persistent outbox to Supabase, oldest first
+ *   pull every row back into the per-user IndexedDB mirror
+ *
+ * Safety rules:
+ *   - an insert keeps its client-generated id, so a retry is idempotent
+ *     (a duplicate-key response means the row already exists and is treated
+ *     as success)
+ *   - pull never overwrites a row with a pending operation or a tombstone
+ *   - failed operations stay in the outbox and are reported, never dropped
+ *   - expired sessions stop the queue and ask the user to sign in again
+ */
+
+import type { Account, Budget, Category, Transaction } from '@spendwise/shared'
+import { supabase } from '@/lib/supabase'
+import {
+  clearTombstone,
+  listOutbox,
+  putRows,
+  readMeta,
+  readTombstones,
+  removeOutboxOp,
+  updateOutboxOp,
+  writeMeta,
+  type OutboxOp,
+  type TableName,
+} from './db'
+import {
+  errorMessage,
+  isAuthError,
+  isDuplicateError,
+  isMissingFunctionError,
+  isNetworkError,
+  isOffline,
+} from './errors'
+import { getSyncStatus, updateSyncStatus } from './status'
+
+const PAGE_SIZE = 1000
+const inflight = new Map<string, Promise<void>>()
+
+export async function refreshCounts(userId: string): Promise<void> {
+  const ops = await listOutbox(userId)
+  updateSyncStatus({
+    pending: ops.filter((op) => op.status === 'pending').length,
+    failed: ops.filter((op) => op.status === 'failed').length,
+  })
+}
+
+async function applyOperation(op: OutboxOp): Promise<void> {
+  if (op.table === 'rpc') {
+    const { error } = await supabase.rpc(op.rpcName as never, (op.payload ?? {}) as never)
+    if (error) throw error
+    return
+  }
+
+  const table = op.table
+
+  if (op.kind === 'insert') {
+    const { error } = await supabase.from(table).insert(op.payload as never)
+    if (error && !isDuplicateError(error)) throw error
+    return
+  }
+
+  if (op.kind === 'update') {
+    const { error } = await supabase
+      .from(table)
+      .update((op.payload ?? {}) as never)
+      .eq('id', op.rowId)
+    if (error) throw error
+    return
+  }
+
+  const { error } = await supabase.from(table).delete().eq('id', op.rowId)
+  if (error) throw error
+}
+
+/**
+ * Push queued operations. Returns when everything that can be applied has been;
+ * network/auth problems stop the loop so nothing is ever dropped.
+ */
+export async function flushOutbox(userId: string): Promise<void> {
+  if (isOffline()) return
+
+  const ops = await listOutbox(userId)
+  for (const op of ops) {
+    if (op.status === 'failed') continue
+    try {
+      await applyOperation(op)
+      await removeOutboxOp(userId, op.seq)
+      if (op.kind === 'delete' && op.table !== 'rpc') {
+        await clearTombstone(userId, op.table, op.rowId)
+      }
+    } catch (error) {
+      if (isNetworkError(error)) {
+        updateSyncStatus({ phase: 'offline', error: null })
+        return
+      }
+      if (isAuthError(error)) {
+        updateSyncStatus({
+          phase: 'auth-required',
+          error: 'Your session expired. Sign in again to upload saved changes.',
+        })
+        return
+      }
+      if (isMissingFunctionError(error)) {
+        await updateOutboxOp(userId, {
+          ...op,
+          status: 'failed',
+          attempts: op.attempts + 1,
+          lastError: 'The database function for this action is not installed yet (migration 009).',
+        })
+        continue
+      }
+
+      await updateOutboxOp(userId, {
+        ...op,
+        status: 'failed',
+        attempts: op.attempts + 1,
+        lastError: errorMessage(error),
+      })
+    }
+  }
+}
+
+async function fetchAllPages<T>(table: TableName, select = '*'): Promise<T[]> {
+  const rows: T[] = []
+  for (let offset = 0; offset < 50_000; offset += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from(table)
+      .select(select)
+      .order('created_at', { ascending: true })
+      .range(offset, offset + PAGE_SIZE - 1)
+    if (error) throw error
+    const page = (data ?? []) as T[]
+    rows.push(...page)
+    if (page.length < PAGE_SIZE) break
+  }
+  return rows
+}
+
+/**
+ * Replace the mirror with the server's copy, except for rows that are still
+ * queued locally or were deleted locally but not yet confirmed.
+ */
+export async function pullAll(userId: string): Promise<void> {
+  const [accounts, categories, transactions, budgets, tombstones, outbox] = await Promise.all([
+    fetchAllPages<Account>('accounts'),
+    fetchAllPages<Category>('categories'),
+    fetchAllPages<Transaction>('transactions'),
+    fetchAllPages<Budget>('budgets'),
+    readTombstones(userId),
+    listOutbox(userId),
+  ])
+
+  const pending = new Set(outbox.map((op) => `${op.table}:${op.rowId}`))
+
+  const keep = <T extends { id: string }>(table: TableName, rows: T[]): T[] =>
+    rows.filter((row) => !tombstones[table][row.id] && !pending.has(`${table}:${row.id}`))
+
+  await putRows(userId, 'accounts', keep('accounts', accounts))
+  await putRows(userId, 'categories', keep('categories', categories))
+  await putRows(userId, 'transactions', keep('transactions', transactions))
+  await putRows(userId, 'budgets', keep('budgets', budgets))
+}
+
+async function runSync(userId: string): Promise<void> {
+  await refreshCounts(userId)
+
+  if (isOffline()) {
+    updateSyncStatus({ phase: 'offline', error: null, online: false })
+    return
+  }
+
+  updateSyncStatus({ phase: 'syncing', error: null, online: true })
+  try {
+    await flushOutbox(userId)
+    if (getSyncStatus().phase === 'auth-required') return
+    await pullAll(userId)
+    const at = new Date().toISOString()
+    await writeMeta(userId, 'lastSyncAt', at)
+    await writeMeta(userId, 'pullComplete', true)
+    updateSyncStatus({ phase: 'idle', lastSyncedAt: at, error: null, online: true })
+  } catch (error) {
+    if (isNetworkError(error)) {
+      updateSyncStatus({ phase: 'offline', error: null, online: false })
+    } else if (isAuthError(error)) {
+      updateSyncStatus({
+        phase: 'auth-required',
+        error: 'Your session expired. Sign in again to sync.',
+      })
+    } else {
+      updateSyncStatus({ phase: 'error', error: errorMessage(error) })
+    }
+  } finally {
+    await refreshCounts(userId)
+  }
+}
+
+/** Sync once per user at a time; concurrent callers share the same run. */
+export function syncNow(userId: string): Promise<void> {
+  const existing = inflight.get(userId)
+  if (existing) return existing
+  const task = runSync(userId).finally(() => inflight.delete(userId))
+  inflight.set(userId, task)
+  return task
+}
+
+/**
+ * Called when the app starts or the signed-in user changes. Pulls once per
+ * device so offline reads work after the first online visit.
+ */
+export async function hydrateMirror(userId: string): Promise<void> {
+  updateSyncStatus({ online: !isOffline() })
+  const lastSyncAt = await readMeta<string>(userId, 'lastSyncAt')
+  if (lastSyncAt) updateSyncStatus({ lastSyncedAt: lastSyncAt })
+  await refreshCounts(userId)
+
+  if (isOffline()) {
+    updateSyncStatus({ phase: 'offline' })
+    return
+  }
+
+  const pulled = await readMeta<boolean>(userId, 'pullComplete')
+  if (!pulled) {
+    await syncNow(userId)
+    return
+  }
+  await syncNow(userId)
+}
+
+/**
+ * Called before sign-out. Uploads what it can, then reports what is still saved
+ * on this device. Local data is never deleted during sign-out — the per-user
+ * database stays for the next sign-in.
+ */
+export async function prepareSignOut(userId: string | null | undefined): Promise<number> {
+  if (!userId) return 0
+  if (!isOffline()) {
+    try {
+      await syncNow(userId)
+    } catch {
+      // Reported through the status store.
+    }
+  }
+  const ops = await listOutbox(userId)
+  return ops.filter((op) => op.status === 'pending' || op.status === 'failed').length
+}

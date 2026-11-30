@@ -21,8 +21,6 @@ interface PgQueryModule {
 
 const migrationsDir = path.resolve('supabase/migrations')
 
-const pgQuery = (await new Module()) as PgQueryModule
-
 const files = (await readdir(migrationsDir))
   .filter((file) => file.endsWith('.sql'))
   .sort()
@@ -34,6 +32,9 @@ let failures = 0
 
 for (const file of files) {
   const sql = await readFile(file, 'utf8')
+  // A fresh WASM instance per file: reusing one leaks parser state across
+  // files and aborts on the ninth migration instead of reporting a result.
+  const pgQuery = (await new Module()) as PgQueryModule
   const result = pgQuery.parse(sql)
   const label = path.relative(process.cwd(), file)
 

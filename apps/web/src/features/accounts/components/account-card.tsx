@@ -46,21 +46,33 @@ export function AccountCard({ account, onEdit, onDelete }: AccountCardProps) {
           </div>
         </div>
 
-        <div>
-          <p className="text-xs text-ink-muted">Current balance</p>
-          <p
-            className={cn(
-              'text-xl font-semibold tabular-nums',
-              isNegative ? 'text-critical' : 'text-ink',
-            )}
-          >
-            {format(account.current_balance)}
-          </p>
-          <p className="text-xs text-ink-subtle">
-            Opening {format(account.opening_balance)} on {formatDate(account.opening_date)}
-          </p>
-          <p className="text-xs text-ink-subtle">{account.currency}</p>
-        </div>
+        <dl className="space-y-1.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <dt className="text-xs text-ink-muted">Current balance</dt>
+            <dd
+              className={cn(
+                'truncate text-xl font-semibold tabular-nums',
+                isNegative ? 'text-critical' : 'text-ink',
+              )}
+              title={format(account.current_balance)}
+            >
+              {format(account.current_balance)}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-2 border-t border-line/70 pt-1.5">
+            <dt className="text-xs text-ink-muted">
+              Opening balance
+              <span className="block text-[11px] text-ink-subtle">on {formatDate(account.opening_date)}</span>
+            </dt>
+            <dd className="shrink-0 text-sm font-semibold tabular-nums text-ink">
+              {format(account.opening_balance)}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <dt className="text-xs text-ink-muted">Currency</dt>
+            <dd className="text-xs text-ink-subtle">{account.currency}</dd>
+          </div>
+        </dl>
 
         <div className="flex flex-wrap gap-1.5">
           <Badge tone="positive">

@@ -132,7 +132,8 @@ await supabase.rpc('delete_own_account')
 await supabase.auth.signOut({ scope: 'local' })
 ```
 
-Requires migration `007_delete_account.sql`. The function removes the caller's
+Provided by migration `007_delete_account.sql`, which is applied to the live
+project. The function removes the caller's
 transactions, budgets, accounts, custom categories and profile, then the
 `auth.users` row, so every session and refresh token for that user is revoked.
 It returns `void`; call it only after the current password has been verified and

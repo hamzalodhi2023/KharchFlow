@@ -164,6 +164,11 @@ export function ReportsPage() {
         </div>
       )}
 
+      <p className="text-xs text-ink-subtle">
+        Income and expense totals cover recorded transactions only. Account opening balances are
+        reported separately on the dashboard and are never counted as income.
+      </p>
+
       <div className="grid gap-4 lg:grid-cols-2">
         <CategoryReportCard
           title="Expense report"

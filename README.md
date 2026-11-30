@@ -14,15 +14,15 @@ to it.
 | **1 — Backend** | PostgreSQL schema, RLS, functions, triggers, Edge Function, docs, verification tooling | Applied to the live project; `db lint` clean; 49/49 direct-DB and 31/31 live-API checks pass |
 | **2 — Frontend** | React + Vite + Tailwind app, all pages, TanStack Query, charts, ten themes, App Lock, installable PWA | Implemented; 56 unit/component tests and a production build pass |
 
-Migrations 001–006 are applied to the project `gpnnjaytrvzmgdxryaal`, and
-`apps/web/src/types/database.types.ts` was generated from it and then extended by
-hand for the two pending columns/objects below. Migrations
-`007_delete_account.sql` and `008_account_opening_date.sql` are included in the
-repository but have **not been applied yet** — applying them needs the project
+Migrations 001–007 are applied to the project `gpnnjaytrvzmgdxryaal` (007 adds
+`public.delete_own_account()`), and `apps/web/src/types/database.types.ts` was
+generated from 001–006 and then extended by hand for the one pending
+column/object below. Migration `008_account_opening_date.sql` is included in the
+repository but has **not been applied yet** — applying it needs the project
 owner's approval:
 
-- Until 007 is applied, Settings shows "Account deletion is not enabled on this
-deployment yet."
+- Account deletion (007) is live: Settings → Security → Delete account works for
+  every signed-in user.
 - Until 008 is applied, accounts save without an opening date. The form says so
   with a warning instead of failing, balances still come from the existing view,
   and back-dated transactions remain limited by the old rule. The browser-side
@@ -409,9 +409,9 @@ Public routes: `/` (landing), `/sign-in`, `/sign-up`, `/forgot-password`,
   Currency and timezone are persisted on `profiles`.
 - Email links (confirmation, password reset) need the app origin in Supabase's
   redirect allowlist; otherwise the link falls back to the project's Site URL.
-- Account deletion requires migration `007_delete_account.sql` to be applied;
-  until then the RPC is missing and the dialog reports that deletion is not
-  enabled on the deployment.
+- Account deletion requires migration `007_delete_account.sql`, which is
+  applied. If the function is ever missing again (for example on a fresh
+  database), the dialog reports that deletion is not enabled on the deployment.
 - Migration `008_account_opening_date.sql` is not applied yet, so opening dates
   are collected and validated in the browser but not persisted. The card keeps
   showing the account's creation date until the migration runs.

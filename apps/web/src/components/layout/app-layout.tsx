@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom'
 import { MobileDrawer } from './mobile-drawer'
 import { MobileNavigation } from './mobile-navigation'
 import { NavLinks, Sidebar, SidebarProfile } from './sidebar'
+import { SyncStatusBar } from './sync-status-bar'
 import { Topbar } from './topbar'
 
 export function AppLayout() {
@@ -31,6 +32,7 @@ export function AppLayout() {
           id="main-content"
           className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-7"
         >
+          <SyncStatusBar />
           <Outlet />
         </main>
       </div>

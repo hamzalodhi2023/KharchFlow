@@ -5,6 +5,13 @@ import type {
   TransactionWithRelations,
 } from '@spendwise/shared'
 import { supabase } from '@/lib/supabase'
+import { putRows } from '@/offline/db'
+import { newId, nowIso, runDelete, runInsert, runRead, runUpdate } from '@/offline/api'
+import {
+  localRecentTransactions,
+  localTransaction,
+  localTransactions,
+} from '@/offline/local'
 import { optionalText, requireUserId } from './session'
 
 /**
@@ -27,6 +34,26 @@ export interface TransactionListResult {
 /** PostgREST splits `or` filters on commas, so strip the syntax characters. */
 function sanitizeSearchTerm(term: string): string {
   return term.replace(/[%,()*]/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+/** Keep only the base columns in the mirror; relations are derived locally. */
+function baseRows(rows: TransactionWithRelations[]): Transaction[] {
+  return rows.map((row) => ({
+    id: row.id,
+    user_id: row.user_id,
+    account_id: row.account_id,
+    transfer_account_id: row.transfer_account_id,
+    category_id: row.category_id,
+    title: row.title,
+    amount: row.amount,
+    type: row.type,
+    description: row.description,
+    payment_method: row.payment_method,
+    transaction_date: row.transaction_date,
+    notes: row.notes,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  }))
 }
 
 export async function fetchTransactions(
@@ -57,26 +84,58 @@ export async function fetchTransactions(
   const from = (filters.page - 1) * filters.page_size
   query = query.range(from, from + filters.page_size - 1)
 
-  const { data, error, count } = await query
-  if (error) throw error
-  return { rows: (data ?? []) as unknown as TransactionWithRelations[], total: count ?? 0 }
+  const userId = await requireUserId()
+
+  return runRead(
+    async () => {
+      const { data, error, count } = await query
+      if (error) throw error
+      return { rows: (data ?? []) as unknown as TransactionWithRelations[], total: count ?? 0 }
+    },
+    () => localTransactions(userId, filters),
+    async (result) => {
+      await putRows(userId, 'transactions', baseRows(result.rows))
+    },
+  )
 }
 
 export async function fetchRecentTransactions(limit = 5): Promise<TransactionWithRelations[]> {
-  const { data, error } = await supabase
-    .from('transactions')
-    .select(TRANSACTION_SELECT)
-    .order('transaction_date', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(limit)
-  if (error) throw error
-  return (data ?? []) as unknown as TransactionWithRelations[]
+  const userId = await requireUserId()
+  return runRead(
+    async () => {
+      const { data, error } = await supabase
+        .from('transactions')
+        .select(TRANSACTION_SELECT)
+        .order('transaction_date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(limit)
+      if (error) throw error
+      return (data ?? []) as unknown as TransactionWithRelations[]
+    },
+    () => localRecentTransactions(userId, limit),
+    async (rows) => {
+      await putRows(userId, 'transactions', baseRows(rows))
+    },
+  )
 }
 
 export async function fetchTransaction(id: string): Promise<TransactionWithRelations> {
-  const { data, error } = await supabase.from('transactions').select(TRANSACTION_SELECT).eq('id', id).single()
-  if (error) throw error
-  return data as unknown as TransactionWithRelations
+  const userId = await requireUserId()
+  return runRead(
+    async () => {
+      const { data, error } = await supabase
+        .from('transactions')
+        .select(TRANSACTION_SELECT)
+        .eq('id', id)
+        .single()
+      if (error) throw error
+      return data as unknown as TransactionWithRelations
+    },
+    () => localTransaction(userId, id),
+    async (row) => {
+      await putRows(userId, 'transactions', baseRows([row]))
+    },
+  )
 }
 
 function payloadFromInput(input: TransactionInput, userId: string) {
@@ -97,33 +156,45 @@ function payloadFromInput(input: TransactionInput, userId: string) {
 }
 
 /**
- * A transfer is written through `create_transfer` so the row is atomic and the
- * source/destination accounts are validated server-side.
+ * A transfer is written through `create_transfer` online so it is atomic and
+ * validated server-side. Offline the same single row is written to the mirror
+ * and queued as a plain insert — the table's shape constraint and triggers
+ * re-validate it when it uploads, so it can never be counted as income.
  */
 export async function createTransaction(input: TransactionInput): Promise<Transaction> {
   const userId = await requireUserId()
+  const payload = payloadFromInput(input, userId)
+  const timestamp = nowIso()
+  const localRow = { id: newId(), ...payload, created_at: timestamp, updated_at: timestamp } as Transaction
 
-  if (input.type === 'transfer') {
-    const { data, error } = await supabase.rpc('create_transfer', {
-      p_from_account_id: input.account_id,
-      p_to_account_id: input.transfer_account_id ?? '',
-      p_amount: input.amount,
-      p_transaction_date: input.transaction_date,
-      p_title: input.title.trim(),
-      ...(input.description ? { p_description: input.description.trim() } : {}),
-      ...(input.notes ? { p_notes: input.notes.trim() } : {}),
-    })
-    if (error) throw error
-    return data as Transaction
-  }
+  return runInsert<Transaction>({
+    userId,
+    table: 'transactions',
+    row: localRow,
+    server: async () => {
+      if (input.type === 'transfer') {
+        const { data, error } = await supabase.rpc('create_transfer', {
+          p_from_account_id: input.account_id,
+          p_to_account_id: input.transfer_account_id ?? '',
+          p_amount: input.amount,
+          p_transaction_date: input.transaction_date,
+          p_title: input.title.trim(),
+          ...(input.description ? { p_description: input.description.trim() } : {}),
+          ...(input.notes ? { p_notes: input.notes.trim() } : {}),
+        })
+        if (error) throw error
+        return data as Transaction
+      }
 
-  const { data, error } = await supabase
-    .from('transactions')
-    .insert(payloadFromInput(input, userId))
-    .select('*')
-    .single()
-  if (error) throw error
-  return data as Transaction
+      const { data, error } = await supabase
+        .from('transactions')
+        .insert(payload)
+        .select('*')
+        .single()
+      if (error) throw error
+      return data as Transaction
+    },
+  })
 }
 
 export async function updateTransaction(id: string, input: TransactionInput): Promise<Transaction> {
@@ -132,17 +203,33 @@ export async function updateTransaction(id: string, input: TransactionInput): Pr
   const { user_id: _ignored, ...writable } = payload
   void _ignored
 
-  const { data, error } = await supabase
-    .from('transactions')
-    .update(writable)
-    .eq('id', id)
-    .select('*')
-    .single()
-  if (error) throw error
-  return data as Transaction
+  return runUpdate<Transaction>({
+    userId,
+    table: 'transactions',
+    id,
+    patch: writable,
+    server: async () => {
+      const { data, error } = await supabase
+        .from('transactions')
+        .update(writable)
+        .eq('id', id)
+        .select('*')
+        .single()
+      if (error) throw error
+      return data as Transaction
+    },
+  })
 }
 
 export async function deleteTransaction(id: string): Promise<void> {
-  const { error } = await supabase.from('transactions').delete().eq('id', id)
-  if (error) throw error
+  const userId = await requireUserId()
+  return runDelete({
+    userId,
+    table: 'transactions',
+    id,
+    server: async () => {
+      const { error } = await supabase.from('transactions').delete().eq('id', id)
+      if (error) throw error
+    },
+  })
 }

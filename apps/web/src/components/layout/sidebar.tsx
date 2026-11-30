@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { Brand } from '@/components/common/brand'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/features/auth/auth-context'
-import { signOut } from '@/features/auth/api'
+import { signOutSafely } from '@/features/auth/sign-out'
 import { useProfileQuery } from '@/features/auth/hooks'
 import { describeError } from '@/lib/errors'
 import { cn } from '@/lib/cn'
@@ -54,11 +54,17 @@ export function SidebarProfile({ onNavigate }: { onNavigate?: () => void }) {
 
   const handleSignOut = async () => {
     try {
-      await signOut()
+      const { pending } = await signOutSafely()
       client.clear()
       onNavigate?.()
       navigate('/sign-in', { replace: true })
-      toast.success('Signed out')
+      if (pending > 0) {
+        toast.warning(
+          `${pending} ${pending === 1 ? 'change is' : 'changes are'} saved on this device and will sync after you sign in again.`,
+        )
+      } else {
+        toast.success('Signed out')
+      }
     } catch (error) {
       toast.error(describeError(error, 'Could not sign out.'))
     }
