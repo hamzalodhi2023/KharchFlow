@@ -166,12 +166,24 @@ income/expense totals.
 category_icon, amount, period, start_date, end_date, spent, remaining,
 usage_percentage, is_overspent, is_current, created_at, updated_at`
 
+### Money precision in derived values
+
+Stored money (`accounts.opening_balance`, `transactions.amount`,
+`budgets.amount`) is `numeric(14,2)` and capped at ±999,999,999,999.99 per row.
+Derived money (`current_balance`, the movement totals, `spent`, `remaining`) and
+every analytics total are unconstrained `numeric` (migration 010). They are sums
+of many individually valid rows, so casting them back to the single-row typmod
+would raise `22003 numeric field overflow` — e.g. an opening balance of
+999,999,999,999.99 plus one income of 999,999,999,999.99. Unconstrained `numeric`
+is exact decimal (never floating point) and keeps the two-decimal scale of its
+inputs, so precision is unchanged while aggregates can exceed one row's limit.
+
 ## 5. Functions
 
 | Function | Returns | Purpose |
 | --- | --- | --- |
-| `get_financial_summary(start?, end?)` | one row | income, expenses, net, savings rate, counts |
-| `get_total_balance()` | numeric | sum of every account's current balance |
+| `get_financial_summary(start?, end?)` | one row | income, expenses, net, savings rate, counts (exact `numeric`, not narrowed) |
+| `get_total_balance()` | numeric | sum of every account's current balance (not narrowed to `numeric(14,2)`) |
 | `get_category_breakdown(start, end, type)` | rows | per-category totals and share |
 | `get_top_spending_categories(start, end, limit)` | rows | breakdown ordered by spend, limited |
 | `get_monthly_trends(months)` | rows | dense monthly income/expense/net series |

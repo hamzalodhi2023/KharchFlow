@@ -219,7 +219,13 @@ comment on function public.validate_transaction_consistency() is
 --   money without touching income/expense totals.
 -- -----------------------------------------------------------------------------
 
-create or replace view public.account_balances
+-- opening_date is inserted before the existing derived columns, and PostgreSQL
+-- cannot change a view's column order in place. Dropping the data-free view
+-- first keeps a fresh `supabase db reset` from aborting here; an already
+-- migrated database is unaffected because this migration does not run twice.
+drop view if exists public.account_balances;
+
+create view public.account_balances
 with (security_invoker = true)
 as
 select
