@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/common/empty-state'
@@ -14,6 +14,8 @@ interface ChartContainerProps {
   emptyTitle?: string
   emptyDescription?: string
   height?: number
+  /** Let the card grow with its content on phones; `height` applies from `sm`. */
+  growOnMobile?: boolean
   footer?: ReactNode
   className?: string
   children: ReactNode
@@ -33,6 +35,7 @@ export function ChartContainer({
   emptyTitle = 'Nothing to chart yet',
   emptyDescription,
   height = 260,
+  growOnMobile = false,
   footer,
   className,
   children,
@@ -50,7 +53,12 @@ export function ChartContainer({
         ) : isEmpty ? (
           <EmptyState title={emptyTitle} description={emptyDescription} className="py-8" />
         ) : (
-          <div style={{ height }} className="w-full">
+          <div
+            style={{ '--chart-height': `${height}px` } as CSSProperties}
+            className={
+              growOnMobile ? 'h-auto w-full sm:h-[var(--chart-height)]' : 'h-[var(--chart-height)] w-full'
+            }
+          >
             {children}
           </div>
         )}

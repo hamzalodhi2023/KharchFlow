@@ -294,6 +294,7 @@ export function DashboardPage() {
           emptyTitle="No expenses this month"
           emptyDescription="Expenses you record will be grouped by category here."
           height={230}
+          growOnMobile
         >
           <CategoryDonut data={breakdown.data ?? []} />
         </ChartContainer>
