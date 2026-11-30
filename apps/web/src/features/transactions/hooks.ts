@@ -9,6 +9,7 @@ import {
   fetchTransactions,
   updateTransaction,
 } from '@/services/transactions'
+import { notifyTransactionChange } from './transaction-notifications'
 
 export function useTransactions(filters: TransactionFilterInput) {
   return useQuery({
@@ -30,7 +31,10 @@ export function useCreateTransaction() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: TransactionInput) => createTransaction(input),
-    onSuccess: () => invalidateFinancialData(client),
+    onSuccess: (transaction) => {
+      invalidateFinancialData(client)
+      notifyTransactionChange('created', { title: transaction.title, type: transaction.type })
+    },
   })
 }
 
@@ -39,7 +43,10 @@ export function useUpdateTransaction() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: TransactionInput }) =>
       updateTransaction(id, input),
-    onSuccess: () => invalidateFinancialData(client),
+    onSuccess: (transaction) => {
+      invalidateFinancialData(client)
+      notifyTransactionChange('updated', { title: transaction.title, type: transaction.type })
+    },
   })
 }
 
@@ -47,6 +54,9 @@ export function useDeleteTransaction() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => deleteTransaction(id),
-    onSuccess: () => invalidateFinancialData(client),
+    onSuccess: () => {
+      invalidateFinancialData(client)
+      notifyTransactionChange('deleted', {})
+    },
   })
 }
