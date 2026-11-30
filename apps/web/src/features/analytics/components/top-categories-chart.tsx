@@ -1,5 +1,6 @@
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { CategoryBreakdownRow } from '@spendwise/shared'
+import { ChartTooltip } from '@/components/charts/chart-tooltip'
 import { useCurrency } from '@/hooks/use-currency'
 
 export function TopCategoriesChart({ data }: { data: CategoryBreakdownRow[] }) {
@@ -33,15 +34,8 @@ export function TopCategoriesChart({ data }: { data: CategoryBreakdownRow[] }) {
           tickLine={false}
         />
         <Tooltip
-          formatter={(value) => [format(Number(value)), 'Spent']}
           cursor={{ fill: 'var(--line)', opacity: 0.3 }}
-          contentStyle={{
-            backgroundColor: 'var(--elevated)',
-            border: '1px solid var(--line)',
-            borderRadius: 12,
-            color: 'var(--ink)',
-            fontSize: 12,
-          }}
+          content={<ChartTooltip showLabel={false} valueFormatter={format} />}
         />
         <Bar dataKey="total" radius={[0, 6, 6, 0]} maxBarSize={22}>
           {chartData.map((row) => (

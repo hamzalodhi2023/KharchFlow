@@ -9,6 +9,7 @@ import {
   YAxis,
 } from 'recharts'
 import type { MonthlyTrendRow } from '@spendwise/shared'
+import { ChartTooltip } from '@/components/charts/chart-tooltip'
 import { useCurrency } from '@/hooks/use-currency'
 
 export function TrendsChart({ data }: { data: MonthlyTrendRow[] }) {
@@ -47,17 +48,7 @@ export function TrendsChart({ data }: { data: MonthlyTrendRow[] }) {
           tickFormatter={(value: number) => formatCompact(value)}
           width={64}
         />
-        <Tooltip
-          formatter={(value) => format(Number(value))}
-          contentStyle={{
-            backgroundColor: 'var(--elevated)',
-            border: '1px solid var(--line)',
-            borderRadius: 12,
-            color: 'var(--ink)',
-            fontSize: 12,
-          }}
-          labelStyle={{ color: 'var(--ink-muted)' }}
-        />
+        <Tooltip content={<ChartTooltip valueFormatter={format} />} />
         <Legend
           iconType="circle"
           iconSize={8}

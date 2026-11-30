@@ -1,11 +1,12 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import type { CategoryBreakdownRow } from '@spendwise/shared'
+import { ChartTooltip } from '@/components/charts/chart-tooltip'
 import { useCurrency } from '@/hooks/use-currency'
 
 const FALLBACK_COLORS = ['#059669', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6']
 
 export function CategoryDonut({ data }: { data: CategoryBreakdownRow[] }) {
-  const { format } = useCurrency()
+  const { format, formatCompact } = useCurrency()
   const chartData = data.map((row, index) => ({
     name: row.category_name,
     value: row.total,
@@ -13,11 +14,21 @@ export function CategoryDonut({ data }: { data: CategoryBreakdownRow[] }) {
     color: row.category_color || FALLBACK_COLORS[index % FALLBACK_COLORS.length]!,
   }))
 
+  const total = chartData.reduce((sum, row) => sum + row.value, 0)
+
+  // The centre must stay inside the donut hole on narrow cards, so phones get
+  // the compact amount and desktop keeps the full value.
   const header = (
-    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-      <span className="text-[11px] uppercase tracking-wide text-ink-subtle">Total spend</span>
-      <span className="text-lg font-semibold tabular-nums text-ink">
-        {format(chartData.reduce((sum, row) => sum + row.value, 0))}
+    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
+      <span className="text-[10px] uppercase tracking-wide text-ink-subtle sm:text-[11px]">
+        Total spend
+      </span>
+      <span
+        className="mt-0.5 block max-w-full truncate text-sm font-semibold tabular-nums text-ink sm:text-lg"
+        title={format(total)}
+      >
+        <span className="sm:hidden">{formatCompact(total)}</span>
+        <span className="hidden sm:inline">{format(total)}</span>
       </span>
     </div>
   )
@@ -43,14 +54,8 @@ export function CategoryDonut({ data }: { data: CategoryBreakdownRow[] }) {
               ))}
             </Pie>
             <Tooltip
-              formatter={(value, name) => [format(Number(value)), String(name)]}
-              contentStyle={{
-                backgroundColor: 'var(--elevated)',
-                border: '1px solid var(--line)',
-                borderRadius: 12,
-                color: 'var(--ink)',
-                fontSize: 12,
-              }}
+              cursor={false}
+              content={<ChartTooltip showLabel={false} valueFormatter={format} />}
             />
           </PieChart>
         </ResponsiveContainer>

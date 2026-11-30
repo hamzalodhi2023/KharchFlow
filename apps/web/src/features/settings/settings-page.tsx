@@ -28,6 +28,7 @@ import { changePassword, deleteAccount } from '@/services/profile'
 import { DeleteAccountCard } from './components/delete-account-card'
 import { AppLockCard } from './components/app-lock-card'
 import { InstallAppCard } from './components/install-app-card'
+import { NotificationSoundCard } from './components/notification-sound-card'
 import { ThemePicker } from './components/theme-picker'
 import { formatDate } from '@/lib/dates'
 import { describeError } from '@/lib/errors'
@@ -249,6 +250,8 @@ export function SettingsPage() {
               </p>
             </CardContent>
           </Card>
+
+          <NotificationSoundCard />
 
           <InstallAppCard />
 

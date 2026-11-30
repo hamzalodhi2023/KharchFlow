@@ -5,6 +5,7 @@ import { MobileNavigation } from './mobile-navigation'
 import { NavLinks, Sidebar, SidebarProfile } from './sidebar'
 import { SyncStatusBar } from './sync-status-bar'
 import { Topbar } from './topbar'
+import { RefreshDataBar } from '@/features/refresh/refresh-data-bar'
 
 export function AppLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -34,6 +35,7 @@ export function AppLayout() {
         >
           <SyncStatusBar />
           <Outlet />
+          <RefreshDataBar />
         </main>
       </div>
 

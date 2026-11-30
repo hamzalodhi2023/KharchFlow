@@ -7,11 +7,14 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/features/auth/auth-context'
 import { signOutSafely } from '@/features/auth/sign-out'
 import { useProfileQuery } from '@/features/auth/hooks'
+import { useUnreadNotificationCount } from '@/features/notifications/store'
 import { describeError } from '@/lib/errors'
 import { cn } from '@/lib/cn'
 import { NAV_GROUPS } from './nav-items'
 
 export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const unreadNotifications = useUnreadNotificationCount()
+
   return (
     <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4 scrollbar-slim" aria-label="Main">
       {NAV_GROUPS.map((group) => (
@@ -36,6 +39,11 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 >
                   <item.icon className="size-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{item.label}</span>
+                  {item.to === '/notifications' && unreadNotifications > 0 ? (
+                    <span className="ml-auto shrink-0 rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-brand-ink">
+                      {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                    </span>
+                  ) : null}
                 </NavLink>
               </li>
             ))}

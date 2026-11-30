@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, LogOut, Menu, Plus, Settings, UserRound } from 'lucide-react'
+import { Bell, ChevronDown, LogOut, Menu, Plus, Settings, UserRound } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -8,6 +8,7 @@ import { buttonStyles } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 import { signOutSafely } from '@/features/auth/sign-out'
 import { useProfileQuery } from '@/features/auth/hooks'
+import { useUnreadNotificationCount } from '@/features/notifications/store'
 import { describeError } from '@/lib/errors'
 import { cn } from '@/lib/cn'
 import { ThemeToggle } from './theme-toggle'
@@ -124,6 +125,8 @@ function UserMenu() {
 }
 
 export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
+  const unreadNotifications = useUnreadNotificationCount()
+
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-canvas/85 backdrop-blur supports-[backdrop-filter]:bg-canvas/70">
       <div className="flex h-16 items-center gap-1.5 px-3 sm:gap-2 sm:px-6 lg:px-8">
@@ -153,6 +156,24 @@ export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           <Plus className="size-4" aria-hidden="true" />
           <span className="hidden sm:inline">New transaction</span>
           <span className="sr-only sm:hidden">New transaction</span>
+        </Link>
+
+        <Link
+          to="/notifications"
+          className="relative inline-flex size-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+          aria-label={
+            unreadNotifications > 0
+              ? `Notifications, ${unreadNotifications} unread`
+              : 'Notifications'
+          }
+        >
+          <Bell className="size-4" aria-hidden="true" />
+          {unreadNotifications > 0 ? (
+            <span
+              className="absolute right-1.5 top-1.5 size-2 rounded-full bg-brand ring-2 ring-canvas"
+              aria-hidden="true"
+            />
+          ) : null}
         </Link>
 
         <ThemeToggle />

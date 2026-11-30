@@ -44,10 +44,20 @@ file_size_limit = "50MiB"
 
 [auth]
 enabled = true
-site_url = "http://localhost:5173"
+# Local development only. The hosted project's Site URL and Redirect URLs live
+# in the Supabase dashboard (Authentication -> URL Configuration) and must list
+# both production domains, since one config.toml cannot cover them:
+#   Site URL:               https://spendwise-finance-app.vercel.app
+#   Additional Redirects:   https://spendwise-finance-app.vercel.app/auth/callback
+#                           https://spendwise-hq.vercel.app/auth/callback
+#                           http://127.0.0.1:5173/auth/callback
+#                           http://localhost:5173/auth/callback
+site_url = "http://127.0.0.1:5173"
 additional_redirect_urls = [
   "http://localhost:5173/auth/callback",
-  "http://127.0.0.1:5173/auth/callback"
+  "http://127.0.0.1:5173/auth/callback",
+  "https://spendwise-finance-app.vercel.app/auth/callback",
+  "https://spendwise-hq.vercel.app/auth/callback"
 ]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true

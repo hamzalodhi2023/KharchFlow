@@ -8,6 +8,7 @@ import {
   YAxis,
 } from 'recharts'
 import type { MonthlyTrendRow } from '@spendwise/shared'
+import { ChartTooltip } from '@/components/charts/chart-tooltip'
 import { useCurrency } from '@/hooks/use-currency'
 
 export function IncomeExpenseChart({ data }: { data: MonthlyTrendRow[] }) {
@@ -36,16 +37,8 @@ export function IncomeExpenseChart({ data }: { data: MonthlyTrendRow[] }) {
           width={64}
         />
         <Tooltip
-          formatter={(value) => format(Number(value))}
           cursor={{ fill: 'var(--line)', opacity: 0.35 }}
-          contentStyle={{
-            backgroundColor: 'var(--elevated)',
-            border: '1px solid var(--line)',
-            borderRadius: 12,
-            color: 'var(--ink)',
-            fontSize: 12,
-          }}
-          labelStyle={{ color: 'var(--ink-muted)' }}
+          content={<ChartTooltip valueFormatter={format} />}
         />
         <Bar dataKey="income" name="Income" fill="var(--brand)" radius={[4, 4, 0, 0]} maxBarSize={28} />
         <Bar dataKey="expenses" name="Expenses" fill="var(--brand-soft)" radius={[4, 4, 0, 0]} maxBarSize={28} />

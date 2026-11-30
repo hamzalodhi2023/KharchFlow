@@ -23,6 +23,11 @@ const ResetPasswordPage = lazy(() =>
     default: module.ResetPasswordPage,
   })),
 )
+const AuthCallbackPage = lazy(() =>
+  import('@/features/auth/pages/auth-callback-page').then((module) => ({
+    default: module.AuthCallbackPage,
+  })),
+)
 const DashboardPage = lazy(() =>
   import('@/features/dashboard/dashboard-page').then((module) => ({ default: module.DashboardPage })),
 )
@@ -50,6 +55,11 @@ const ReportsPage = lazy(() =>
 )
 const SettingsPage = lazy(() =>
   import('@/features/settings/settings-page').then((module) => ({ default: module.SettingsPage })),
+)
+const NotificationsPage = lazy(() =>
+  import('@/features/notifications/notifications-page').then((module) => ({
+    default: module.NotificationsPage,
+  })),
 )
 const NotFoundPage = lazy(() =>
   import('@/features/misc/not-found-page').then((module) => ({ default: module.NotFoundPage })),
@@ -86,6 +96,8 @@ export const router = createBrowserRouter([
       { path: '/forgot-password', element: suspense(<ForgotPasswordPage />) },
     ],
   },
+  // Email links land here; reachable signed in or signed out.
+  { path: '/auth/callback', element: suspense(<AuthCallbackPage />) },
   // Reachable while signed in: the recovery link creates a session first.
   { path: '/reset-password', element: suspense(<ResetPasswordPage />) },
   {
@@ -105,6 +117,7 @@ export const router = createBrowserRouter([
           { path: '/categories', element: suspense(<CategoriesPage />) },
           { path: '/analytics', element: suspense(<AnalyticsPage />) },
           { path: '/reports', element: suspense(<ReportsPage />) },
+          { path: '/notifications', element: suspense(<NotificationsPage />) },
           { path: '/settings', element: suspense(<SettingsPage />) },
         ],
       },

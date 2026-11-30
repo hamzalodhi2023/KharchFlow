@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Field, Input, Select } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
+import { SwitchField } from '@/components/ui/switch'
 import { useAppLock } from '@/hooks/use-app-lock'
 import { useAuth } from '@/features/auth/auth-context'
 import {
@@ -22,47 +23,6 @@ import {
   verifyAppLockPin,
 } from '@/lib/app-lock'
 import { describeError } from '@/lib/errors'
-import { cn } from '@/lib/cn'
-
-function Switch({
-  checked,
-  onChange,
-  label,
-  description,
-}: {
-  checked: boolean
-  onChange: (value: boolean) => void
-  label: string
-  description: string
-}) {
-  return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-ink">{label}</p>
-        <p className="mt-0.5 text-xs text-ink-muted">{description}</p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        onClick={() => onChange(!checked)}
-        className={cn(
-          'relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors',
-          checked ? 'bg-brand' : 'bg-line-strong',
-        )}
-      >
-        <span
-          className={cn(
-            'absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform',
-            checked ? 'translate-x-[22px]' : 'translate-x-0.5',
-          )}
-          aria-hidden="true"
-        />
-      </button>
-    </div>
-  )
-}
 
 /** Step-by-step setup: PIN, preferences, then optional device biometrics. */
 function EnableDialog({
@@ -196,30 +156,34 @@ function EnableDialog({
           </Select>
         </Field>
 
-        <Switch
-          checked={lockOnBackground}
-          onChange={setLockOnBackground}
-          label="Lock when I switch away"
-          description="Locks as soon as SpendWise goes to the background or the screen is left."
-        />
+        <div className="rounded-lg border border-line bg-canvas px-3 py-3">
+          <SwitchField
+            id="app-lock-enable-background"
+            checked={lockOnBackground}
+            onCheckedChange={setLockOnBackground}
+            label="Lock when I switch away"
+            description="Locks as soon as SpendWise goes to the background or the screen is left."
+          />
+        </div>
 
-        <div className="rounded-lg border border-line bg-canvas px-3 py-2.5">
-          <Switch
+        <div className="rounded-lg border border-line bg-canvas px-3 py-3">
+          <SwitchField
+            id="app-lock-enable-biometric"
             checked={useBiometric && biometricSupported}
-            onChange={(value) => setUseBiometric(value)}
+            onCheckedChange={setUseBiometric}
+            disabled={!biometricSupported}
             label="Also use fingerprint or face"
             description={
               biometricSupported
                 ? 'Uses your device authenticator (Touch ID, Face ID, Windows Hello, Android biometrics). Checked again by the device every unlock.'
-                : 'This device or browser does not expose a biometric authenticator. Only the PIN will be used.'
+                : 'Not available on this device or browser — only the PIN will be used.'
+            }
+            note={
+              biometricSupported
+                ? undefined
+                : 'No fingerprint or face option is offered because the platform authenticator is unavailable — this is not the same as a PIN check.'
             }
           />
-          {!biometricSupported ? (
-            <p className="mt-2 text-[11px] text-ink-subtle">
-              No fingerprint or face option is offered because the platform authenticator is
-              unavailable — this is not the same as a PIN check.
-            </p>
-          ) : null}
         </div>
       </div>
     </Modal>
@@ -417,8 +381,8 @@ export function AppLockCard() {
           </>
         ) : (
           <>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
+            <div className="space-y-3">
+              <div className="max-w-xs space-y-1.5">
                 <label htmlFor="app-lock-timeout-active" className="block text-sm font-medium text-ink">
                   Auto-lock after inactivity
                 </label>
@@ -437,15 +401,14 @@ export function AppLockCard() {
                 </Select>
               </div>
 
-              <div className="flex flex-col justify-end">
-                <div className="rounded-lg border border-line bg-canvas px-3 py-2.5">
-                  <Switch
-                    checked={config?.lockOnBackground ?? false}
-                    onChange={(value) => updateAppLockSettings({ lockOnBackground: value })}
-                    label="Lock when I switch away"
-                    description="Locks as soon as the app goes to the background."
-                  />
-                </div>
+              <div className="rounded-lg border border-line bg-canvas px-3 py-3">
+                <SwitchField
+                  id="app-lock-background-active"
+                  checked={config?.lockOnBackground ?? false}
+                  onCheckedChange={(value) => updateAppLockSettings({ lockOnBackground: value })}
+                  label="Lock when I switch away"
+                  description="Locks as soon as the app goes to the background."
+                />
               </div>
             </div>
 

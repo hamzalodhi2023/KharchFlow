@@ -2,7 +2,7 @@ import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, PiggyBank, Plus, Wallet } 
 import { Link } from 'react-router-dom'
 import type { BudgetProgress } from '@spendwise/shared'
 import { Badge } from '@/components/ui/badge'
-import { buttonStyles, Button } from '@/components/ui/button'
+import { buttonStyles } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { ChartContainer } from '@/components/charts/chart-container'
@@ -455,11 +455,6 @@ export function DashboardPage() {
         </CardContent>
       </Card>
 
-      <div className="flex items-center justify-end">
-        <Button variant="ghost" size="sm" onClick={() => void summary.refetch()} className="text-xs">
-          Refresh data
-        </Button>
-      </div>
     </div>
   )
 }

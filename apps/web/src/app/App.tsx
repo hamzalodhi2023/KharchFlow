@@ -3,6 +3,7 @@ import { Toaster } from 'sonner'
 import { AlertTriangle } from 'lucide-react'
 import { AuthProvider } from '@/features/auth/auth-context'
 import { OfflineSyncProvider } from '@/offline/context'
+import { NotificationBridge } from '@/features/notifications/notification-bridge'
 import { supabaseConfigError } from '@/lib/supabase'
 import { ThemeProvider } from './providers/theme-provider'
 import { QueryProvider } from './providers/query-provider'
@@ -39,6 +40,7 @@ export function App() {
       <QueryProvider>
         <AuthProvider>
           <OfflineSyncProvider>
+            <NotificationBridge />
             <RouterProvider router={router} />
             <Toaster
               position="top-right"

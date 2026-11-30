@@ -15,6 +15,16 @@ export const supabaseConfigError: string | null =
     : null
 
 /**
+ * Auth-link parameters present at first load. Supabase's client consumes and
+ * clears the URL fragment when it detects a session, so the callback page reads
+ * this snapshot instead of a hash that may already be gone.
+ */
+export const initialAuthHashParams =
+  typeof window === 'undefined'
+    ? new URLSearchParams()
+    : new URLSearchParams(window.location.hash.replace(/^#/, ''))
+
+/**
  * The single Supabase client for the whole app. It only ever receives the
  * public project URL and publishable key: RLS is the security boundary, and no
  * service-role or secret key may be bundled into browser code.

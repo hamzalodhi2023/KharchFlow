@@ -1,81 +1,109 @@
-import { forwardRef, type HTMLAttributes } from 'react'
 import { cn } from '@/lib/cn'
 
-export interface SwitchProps extends HTMLAttributes<HTMLDivElement> {
-  /** checked state: true = on, false = off */
-  checked?: boolean
-  /** called when the user toggles the switch */
+export interface SwitchProps {
+  id?: string
+  checked: boolean
   onCheckedChange?: (checked: boolean) => void
-  /** label read aloud when the switch is focused/activated */
-  label?: string
-  /** disabled state */
+  /** Accessible name; also used by a companion <label htmlFor={id}> row. */
+  label: string
   disabled?: boolean
   className?: string
 }
 
 /**
- * Accessible switch/radio button styled as a 44×24 track with a 20px thumb.
- * The entire track row is the hit area (label is implicitly clickable via
- * aria-controls / id binding), and the thumb moves between left and right
- * positions using theme colors (no `bg-white`).
+ * A real, keyboard-operable switch.
  *
- * Accessibility:
- *   - `role="switch"` with `aria-checked`
- *   - `aria-labelledby` tied to a visible label
- *   - `aria-describedby` for optional hint
- *   - `useId` for generated IDs
- *   - `tabIndex={0}` for keyboard operability
- *   - `focus-visible` ring
+ * The visible track is the control itself (44×24px with a 20px thumb), styled
+ * only with theme tokens so it is correct in every light and dark palette.
+ * Disabled switches are genuinely inert: no state change, no focus ring colour
+ * change, and the cursor explains why.
  */
-export const Switch = forwardRef<HTMLDivElement, SwitchProps>(function Switch(
-  { checked = false, onCheckedChange, label, disabled = false, className },
-  ref,
-) {
-  const thumbStyle: React.CSSProperties = {
-    width: '20px',
-    height: '20px',
-    left: checked ? 'calc(100% - 20px - 0.5px)' : '0.5px',
-    transform: checked ? 'translateX(0)' : 'translateX(5px)',
-    transition: 'transform 150ms ease-out',
-  }
-
-  const trackStyle: React.CSSProperties = {
-    width: '44px',
-    height: '24px',
-    backgroundColor: checked ? 'theme(tokens).trackOn' : 'theme(tokens).trackOff',
-    borderRadius: '12px',
-    position: 'relative',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    // 44×24 hit area enforced via row-level styling; the thumb itself is 20×20
-    userSelect: 'none',
-  }
-
+export function Switch({
+  id,
+  checked,
+  onCheckedChange,
+  label,
+  disabled = false,
+  className,
+}: SwitchProps) {
   return (
-    <div
-      ref={ref}
+    <button
+      id={id}
+      type="button"
       role="switch"
       aria-checked={checked}
-      aria-labelledby={checked ? undefined : 'switch-label'}
-      aria-describedby={label}
-      tabIndex={0}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onCheckedChange?.(!checked)}
       className={cn(
-        'flex items-center gap-2 rounded-lg overflow-hidden select-none',
-        trackStyle,
+        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+        checked ? 'border-brand bg-brand' : 'border-line-strong bg-line',
+        disabled ? 'cursor-not-allowed opacity-55' : 'cursor-pointer',
         className,
-        disabled && 'cursor-not-allowed opacity-50',
-        !disabled && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2',
       )}
-      style={{ ...trackStyle }}
-      onClick={onCheckedChange ? () => onCheckedChange(!checked) : undefined}
     >
-      {/* Label is placed outside the track in the parent row; the track itself
-          is the hit area. The label row is `clickable` via the `onclick` on the
-          parent form row or via `htmlFor` binding. */}
-      <div
-        role="presentation"
-        className="flex flex-col items-start justify-center w-full h-full px-1"
-        style={{ ...thumbStyle }}
+      <span
+        className={cn(
+          'pointer-events-none block size-5 rounded-full bg-surface shadow-sm transition-transform duration-150',
+          checked ? 'translate-x-[21px]' : 'translate-x-0.5',
+        )}
+        aria-hidden="true"
+      />
+    </button>
+  )
+}
+
+export interface SwitchFieldProps extends Omit<SwitchProps, 'className' | 'label'> {
+  label: string
+  description?: string
+  /** Additional explanation, e.g. why a control is unavailable. */
+  note?: string
+  className?: string
+}
+
+/**
+ * Label + description + switch on one row. The text is a real <label> for the
+ * switch, so tapping the text toggles it, and the row wraps cleanly on narrow
+ * screens instead of pushing the switch off the card.
+ */
+export function SwitchField({
+  id,
+  label,
+  description,
+  note,
+  checked,
+  onCheckedChange,
+  disabled,
+  className,
+}: SwitchFieldProps) {
+  return (
+    <div className={cn('flex items-start justify-between gap-3', className)}>
+      <div className="min-w-0 flex-1">
+        <label
+          htmlFor={id}
+          className={cn(
+            'block text-sm font-medium text-ink',
+            disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer',
+          )}
+        >
+          {label}
+        </label>
+        {description ? (
+          <p className={cn('mt-0.5 text-xs', disabled ? 'text-ink-subtle' : 'text-ink-muted')}>
+            {description}
+          </p>
+        ) : null}
+        {note ? <p className="mt-1 text-[11px] text-ink-subtle">{note}</p> : null}
+      </div>
+      <Switch
+        id={id}
+        label={label}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        disabled={disabled}
+        className="mt-0.5"
       />
     </div>
   )
-})
+}
