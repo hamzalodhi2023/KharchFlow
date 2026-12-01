@@ -7,6 +7,16 @@
  * JavaScript and CSS of *this* build, which is what makes every route —
  * including ones never visited while online — available offline.
  *
+ * Two rules keep a deployment from breaking a tab that is already open:
+ *
+ *   1. A new build installs into its own cache and never deletes the previous
+ *      build's cache immediately. Assets are looked up across every SpendWise
+ *      cache, so an old tab requesting an old hashed chunk still finds it.
+ *      Old caches are pruned only after a grace period, keeping at most two.
+ *   2. Navigations always get the freshest HTML the network can provide and
+ *      fall back to the cached shell, including when the server answers with
+ *      an HTTP error rather than throwing.
+ *
  * Scope of caching is deliberately narrow: the public app shell, the manifest,
  * the icons and the same-origin files under /assets/. Nothing else is ever
  * intercepted — in particular no Supabase request, because every one of them is
@@ -30,10 +40,18 @@ const STATIC_FILES = new Set(['/favicon.svg', '/manifest.webmanifest'])
 /**
  * Defence in depth. These live on the API origin, so the origin check already
  * skips them; the list keeps that true if the API is ever proxied same-origin.
+ * It is only consulted for non-navigation requests: the SPA route
+ * `/auth/callback` is a document and must still receive the app shell.
  */
 const PRIVATE_PREFIXES = ['/rest/', '/auth/', '/storage/', '/functions/', '/realtime/']
 
 const DOCUMENT_ENTRIES = new Set(['/', '/index.html'])
+
+/** Cache bookkeeping. Each build records when it was installed. */
+const CACHE_PREFIX = 'spendwise-static-'
+const META_PATH = '/__spendwise-cache-meta'
+const CACHE_GRACE_MS = 7 * 24 * 60 * 60 * 1000
+const MAX_OLD_CACHES = 2
 
 function isDocument(pathname) {
   return DOCUMENT_ENTRIES.has(pathname)
@@ -57,7 +75,14 @@ async function precache() {
     }
   }
 
+  await cache.put(META_PATH, metaResponse({ createdAt: Date.now() }))
   await self.skipWaiting()
+}
+
+function metaResponse(value) {
+  return new Response(JSON.stringify(value), {
+    headers: { 'Content-Type': 'application/json' },
+  })
 }
 
 async function addEntry(cache, url) {
@@ -70,19 +95,57 @@ async function addEntry(cache, url) {
 }
 
 self.addEventListener('activate', (event) => {
+  // Cleanup is an optimisation: a full disk must never stop this build from
+  // taking control, so failures only skip the pruning.
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key.startsWith('spendwise-static-') && key !== CACHE_NAME)
-            .map((key) => caches.delete(key)),
-        ),
-      )
+    pruneOldCaches()
+      .catch(() => {})
       .then(() => self.clients.claim()),
   )
 })
+
+/**
+ * Delete only caches that are genuinely stale: keep this build plus up to two
+ * previous builds for a week. A tab opened before the update keeps working
+ * because its chunks are still on disk.
+ */
+async function pruneOldCaches() {
+  const keys = await caches.keys()
+  const old = keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+
+  const entries = await Promise.all(
+    old.map(async (name) => {
+      const cache = await caches.open(name)
+      const meta = await cache.match(META_PATH)
+      let createdAt = null
+      if (meta) {
+        try {
+          createdAt = Number((await meta.json()).createdAt) || null
+        } catch {
+          createdAt = null
+        }
+      }
+      if (!createdAt) {
+        // A cache written before metadata existed: start its grace period now
+        // instead of deleting assets a live tab may still need.
+        createdAt = Date.now()
+        await cache.put(META_PATH, metaResponse({ createdAt })).catch(() => {})
+      }
+      return { name, createdAt }
+    }),
+  )
+
+  entries.sort((a, b) => b.createdAt - a.createdAt)
+  const keep = new Set(
+    entries
+      .filter((entry, index) => index < MAX_OLD_CACHES && Date.now() - entry.createdAt < CACHE_GRACE_MS)
+      .map((entry) => entry.name),
+  )
+
+  await Promise.all(
+    entries.filter((entry) => !keep.has(entry.name)).map((entry) => caches.delete(entry.name)),
+  )
+}
 
 self.addEventListener('fetch', (event) => {
   const { request } = event
@@ -94,12 +157,15 @@ self.addEventListener('fetch', (event) => {
 
   // Supabase, Google Fonts and every other third party: leave them alone.
   if (url.origin !== self.location.origin) return
-  if (PRIVATE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return
 
+  // Navigations first: an app route such as /auth/callback shares a prefix with
+  // the API paths below and must still receive the cached shell when offline.
   if (request.mode === 'navigate') {
     event.respondWith(networkFirstShell(request))
     return
   }
+
+  if (PRIVATE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return
 
   if (isStaticAsset(url)) {
     event.respondWith(cacheFirstAsset(url))
@@ -124,23 +190,38 @@ async function networkFirstShell(request) {
       }
       return response
     }
-    // The network answered but the server could not (502/503/504): treat it
+    // The network answered but the server could not (404/502/503/504): treat it
     // like being offline rather than handing the error page to the app.
-    return (await cache.match('/index.html')) || (await cache.match('/')) || response
+    return (await cache.match('/index.html')) || (await caches.match('/index.html')) || response
   } catch {
-    const cached = (await cache.match('/index.html')) || (await cache.match('/'))
+    const cached = (await cache.match('/index.html')) || (await caches.match('/index.html'))
     if (cached) return cached
-    return new Response('SpendWise is offline and the app shell has not been cached yet.', {
-      status: 503,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-    })
+    return offlinePage()
   }
 }
 
+/** First visit, offline: say so plainly instead of showing a browser error. */
+function offlinePage() {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpendWise is offline</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f5f8f6;color:#0b1f18;font:16px/1.6 system-ui,sans-serif;padding:24px}
+main{max-width:26rem;text-align:center}h1{font-size:1.15rem;margin:0 0 .5rem}p{margin:0;color:#42564d}</style>
+</head><body><main><h1>SpendWise is offline</h1>
+<p>This device has not stored the app yet. Reconnect once to download it; nothing on this device has been changed.</p>
+</main></body></html>`
+  return new Response(html, {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  })
+}
+
 /**
- * Hashed build output: cache first, then network, then remember the result.
+ * Hashed build output: cache first (this build, then any retained build), then
+ * network, then remember the result.
  *
- * Two failure modes are answered with a real (non-2xx) response instead of an
+ * Two failure modes are answered with a real (non-2xx) response instead of a
  * rejected `respondWith`, so a missing chunk surfaces as a failed dynamic
  * import the application can recover from:
  *   - the SPA rewrite serving index.html for a file that no longer exists
@@ -148,7 +229,9 @@ async function networkFirstShell(request) {
  */
 async function cacheFirstAsset(url) {
   const cache = await caches.open(CACHE_NAME)
-  const cached = await cache.match(url.pathname)
+  // A tab opened before an update may ask for a chunk from a previous build,
+  // which now lives only in a retained cache.
+  const cached = (await cache.match(url.pathname)) || (await caches.match(url.pathname))
   if (cached) return cached
 
   let response

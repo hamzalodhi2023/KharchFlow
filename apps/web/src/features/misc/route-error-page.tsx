@@ -1,39 +1,35 @@
-import { useCallback, useSyncExternalStore, type ReactNode } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom'
-import { AlertTriangle, RefreshCw, WifiOff } from 'lucide-react'
+import { AlertTriangle, Home, RefreshCw, WifiOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { clearReloadAttempt, reloadApp, RouteChunkError } from '@/lib/route-chunk'
-
-function subscribeToConnectivity(listener: () => void): () => void {
-  window.addEventListener('online', listener)
-  window.addEventListener('offline', listener)
-  return () => {
-    window.removeEventListener('online', listener)
-    window.removeEventListener('offline', listener)
-  }
-}
-
-function useOnline(): boolean {
-  return useSyncExternalStore(
-    subscribeToConnectivity,
-    () => navigator.onLine,
-    () => true,
-  )
-}
+import { useOnline } from '@/lib/use-online'
+import { asRouteChunkError, clearReloadAttempt, reloadApp } from '@/lib/route-chunk'
 
 /**
- * One retry rule for every screen below: a manual retry clears the automatic
- * reload guard and navigates, so the user — never the page itself — decides
- * when to try again.
+ * A manual retry always clears the automatic reload guard, so the user — never
+ * the page itself — decides when to try once more.
  */
-function useRetry(route: string) {
+function useRetry() {
   const online = useOnline()
   const retry = useCallback(() => {
     if (navigator.onLine === false) return
-    clearReloadAttempt(route)
+    clearReloadAttempt()
     reloadApp()
-  }, [route])
+  }, [])
   return { online, retry }
+}
+
+/** The way out of every non-fatal state: back into the app's own home screen. */
+function HomeLink() {
+  return (
+    <Link
+      to="/dashboard"
+      className="inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-brand hover:underline"
+    >
+      <Home className="size-4" aria-hidden="true" />
+      Return home
+    </Link>
+  )
 }
 
 function RecoveryFrame(props: {
@@ -51,7 +47,7 @@ function RecoveryFrame(props: {
         </div>
         <h1 className="mt-4 text-lg font-semibold text-ink">{props.title}</h1>
         <div className="mt-2 text-sm leading-relaxed text-ink-muted">{props.body}</div>
-        <div className="mt-5 flex justify-center">{props.action}</div>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{props.action}</div>
         {props.details ? (
           <details className="mt-5 text-left">
             <summary className="cursor-pointer text-xs text-ink-subtle">Technical details</summary>
@@ -66,8 +62,8 @@ function RecoveryFrame(props: {
 }
 
 /** The requested route chunk lives only on the server and the network is down. */
-function OfflineRecovery({ route }: { route: string }) {
-  const { online, retry } = useRetry(route)
+function OfflineRecovery() {
+  const { online, retry } = useRetry()
 
   return (
     <RecoveryFrame
@@ -81,18 +77,21 @@ function OfflineRecovery({ route }: { route: string }) {
         </>
       }
       action={
-        <Button onClick={retry} disabled={!online}>
-          <RefreshCw className="size-4" aria-hidden="true" />
-          {online ? 'Try again' : 'Waiting for a connection…'}
-        </Button>
+        <>
+          <Button onClick={retry} disabled={!online}>
+            <RefreshCw className="size-4" aria-hidden="true" />
+            {online ? 'Try again' : 'Waiting for a connection…'}
+          </Button>
+          <HomeLink />
+        </>
       }
     />
   )
 }
 
 /** The page in this tab is from an older deployment than the server. */
-function StaleRecovery({ route, details }: { route: string; details?: string }) {
-  const { retry } = useRetry(route)
+function StaleRecovery({ details }: { details?: string }) {
+  const { retry } = useRetry()
 
   return (
     <RecoveryFrame
@@ -101,10 +100,66 @@ function StaleRecovery({ route, details }: { route: string; details?: string }) 
       body="This page was loaded from an older version of the app and one of its files is no longer
         available. Reloading fetches the current version; nothing saved on this device is affected."
       action={
-        <Button onClick={retry}>
-          <RefreshCw className="size-4" aria-hidden="true" />
-          Reload SpendWise
-        </Button>
+        <>
+          <Button onClick={retry}>
+            <RefreshCw className="size-4" aria-hidden="true" />
+            Reload SpendWise
+          </Button>
+          <HomeLink />
+        </>
+      }
+      details={details}
+    />
+  )
+}
+
+/** The host could not be reached at all, so reloading would only fail again. */
+function UnreachableRecovery({ details }: { details?: string }) {
+  const { online, retry } = useRetry()
+
+  return (
+    <RecoveryFrame
+      icon={<WifiOff className="size-5 text-ink-muted" aria-hidden="true" />}
+      title="SpendWise cannot be reached"
+      body={
+        <>
+          The server did not answer, so this page could not be downloaded. Your saved data on this
+          device is untouched. Check your connection and try again, or go back to a screen that is
+          already stored on this device.
+        </>
+      }
+      action={
+        <>
+          <Button onClick={retry} disabled={!online}>
+            <RefreshCw className="size-4" aria-hidden="true" />
+            {online ? 'Try again' : 'Waiting for a connection…'}
+          </Button>
+          <HomeLink />
+        </>
+      }
+      details={details}
+    />
+  )
+}
+
+/** The server is reachable and serving this build, but the file is missing. */
+function UnavailableRecovery({ details }: { details?: string }) {
+  const { retry } = useRetry()
+
+  return (
+    <RecoveryFrame
+      icon={<AlertTriangle className="size-5 text-ink-muted" aria-hidden="true" />}
+      title="This screen could not be loaded"
+      body="SpendWise is running the version the server is serving, but one of this screen's files
+        is missing. Nothing saved on this device was affected."
+      action={
+        <>
+          <Button onClick={retry}>
+            <RefreshCw className="size-4" aria-hidden="true" />
+            Try again
+          </Button>
+          <HomeLink />
+        </>
       }
       details={details}
     />
@@ -113,20 +168,33 @@ function StaleRecovery({ route, details }: { route: string; details?: string }) 
 
 /**
  * Root `errorElement` for the router: every lazy route failure, loader error
- * and rendering error lands here, so users never see React's developer error
- * screen and their local data is never touched.
+ * and rendering error lands here, so users never see React Router's default
+ * error screen and their local data is never touched.
+ *
+ * Chunk failures that escaped `loadRouteChunk` (a nested lazy import, for
+ * example) are normalised here, so they get the same recovery screen instead of
+ * the generic branch.
  */
 export function RouteErrorPage() {
   const error = useRouteError()
-  const route = error instanceof RouteChunkError ? error.route : 'unknown'
-  const details = error instanceof Error ? error.message : undefined
+  const chunkError = asRouteChunkError(error)
+  const details =
+    (chunkError ?? (error instanceof Error ? error : undefined))?.message ?? undefined
 
-  if (error instanceof RouteChunkError && error.reason === 'offline') {
-    return <OfflineRecovery route={route} />
+  if (chunkError?.reason === 'offline') {
+    return <OfflineRecovery />
   }
 
-  if (error instanceof RouteChunkError && error.reason === 'stale') {
-    return <StaleRecovery route={route} details={details} />
+  if (chunkError?.reason === 'stale') {
+    return <StaleRecovery details={details} />
+  }
+
+  if (chunkError?.reason === 'unreachable') {
+    return <UnreachableRecovery details={details} />
+  }
+
+  if (chunkError?.reason === 'unavailable') {
+    return <UnavailableRecovery details={details} />
   }
 
   if (isRouteErrorResponse(error) && error.status === 404) {
@@ -135,7 +203,7 @@ export function RouteErrorPage() {
         icon={<AlertTriangle className="size-5 text-ink-muted" aria-hidden="true" />}
         title="Page not found"
         body="That address does not belong to any part of SpendWise."
-        action={<Link to="/dashboard">Go to the dashboard</Link>}
+        action={<HomeLink />}
       />
     )
   }
@@ -156,12 +224,7 @@ export function RouteErrorPage() {
             <RefreshCw className="size-4" aria-hidden="true" />
             Reload SpendWise
           </Button>
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium text-brand hover:underline"
-          >
-            Dashboard
-          </Link>
+          <HomeLink />
         </>
       }
       details={details}

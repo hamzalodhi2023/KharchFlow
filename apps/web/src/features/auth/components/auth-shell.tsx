@@ -2,6 +2,7 @@ import { ArrowLeft, Check, LockKeyhole } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Brand } from '@/components/common/brand'
+import { useOnline } from '@/lib/use-online'
 
 interface AuthShellProps {
   title: string
@@ -17,6 +18,8 @@ const POINTS = [
 ]
 
 export function AuthShell({ title, description, children, footer }: AuthShellProps) {
+  const online = useOnline()
+
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-brand-950 p-10 text-white lg:flex">
@@ -68,6 +71,16 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
 
           <h1 className="text-2xl font-semibold text-ink">{title}</h1>
           <p className="mt-1.5 text-sm text-ink-muted">{description}</p>
+
+          {online ? null : (
+            <p
+              role="status"
+              className="mt-4 rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink-muted"
+            >
+              You are offline. Signing in needs a connection, but anything already saved on this
+              device stays available.
+            </p>
+          )}
 
           <div className="mt-6">{children}</div>
 

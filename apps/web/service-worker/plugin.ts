@@ -15,6 +15,17 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import type { Plugin, ResolvedConfig } from 'vite'
 
+/**
+ * Identity of this build, shared by the client bundle (through Vite's
+ * `define`) and `dist/build-id.json` (written below). A page uses it to tell
+ * "the server is serving a newer build" apart from "this chunk is genuinely
+ * missing", which is what decides whether one reload is justified.
+ */
+export const BUILD_ID = createHash('sha256')
+  .update(`${Date.now()}:${Math.random()}`)
+  .digest('hex')
+  .slice(0, 12)
+
 /** Static files the shell always needs, independent of the build output. */
 const SHELL_ENTRIES = ['/', '/index.html']
 
@@ -74,11 +85,14 @@ export function spendwiseServiceWorker(): Plugin {
       const output = template
         .replaceAll(
           '__SW_CACHE_NAME__',
-          `spendwise-static-v3-${hash(`${shell}\n${entries.join('\n')}`)}`,
+          `spendwise-static-v4-${hash(`${shell}\n${entries.join('\n')}`)}`,
         )
         .replaceAll('__SW_PRECACHE__', JSON.stringify(entries, null, 2))
 
       writeFileSync(join(outDir, 'sw.js'), output)
+      // Never precached: the client must read the *live* build id from the
+      // network to decide whether a reload could help.
+      writeFileSync(join(outDir, 'build-id.json'), JSON.stringify({ id: BUILD_ID }))
     },
   }
 }

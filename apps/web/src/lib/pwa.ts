@@ -218,7 +218,9 @@ export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
 
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js').catch(() => {
+    // `updateViaCache: 'none'` makes the browser revalidate sw.js itself, so a
+    // new deployment is noticed even behind an intermediary cache.
+    void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {
       // Offline support and installability are enhancements; a failed
       // registration must never affect the app itself.
     })
