@@ -1,13 +1,17 @@
 import { NavLink } from 'react-router-dom'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { MOBILE_NAV_ITEMS } from './nav-items'
 
 export function MobileNavigation() {
+  const { t } = useI18n()
+
   return (
     <nav
+      data-mobile-nav=""
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-      aria-label="Primary"
+      aria-label={t('nav.primary')}
     >
       <ul className="grid grid-cols-5">
         {MOBILE_NAV_ITEMS.map((item) => (
@@ -31,7 +35,7 @@ export function MobileNavigation() {
                   >
                     <item.icon className="size-5" aria-hidden="true" />
                   </span>
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate">{t(item.labelKey)}</span>
                 </>
               )}
             </NavLink>

@@ -10,51 +10,51 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
+import type { MessageKey } from '@/i18n'
 
 export interface NavItem {
   to: string
-  label: string
+  labelKey: MessageKey
   icon: LucideIcon
-  shortLabel?: string
 }
 
 export interface NavGroup {
-  label: string
+  labelKey: MessageKey
   items: NavItem[]
 }
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Overview',
+    labelKey: 'nav.overview',
     items: [
-      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+      { to: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+      { to: '/analytics', labelKey: 'nav.analytics', icon: BarChart3 },
     ],
   },
   {
-    label: 'Money',
+    labelKey: 'nav.money',
     items: [
-      { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight, shortLabel: 'Transactions' },
-      { to: '/accounts', label: 'Accounts', icon: Wallet },
-      { to: '/budgets', label: 'Budgets', icon: PiggyBank },
+      { to: '/transactions', labelKey: 'nav.transactions', icon: ArrowLeftRight },
+      { to: '/accounts', labelKey: 'nav.accounts', icon: Wallet },
+      { to: '/budgets', labelKey: 'nav.budgets', icon: PiggyBank },
     ],
   },
   {
-    label: 'Manage',
+    labelKey: 'nav.manage',
     items: [
-      { to: '/categories', label: 'Categories', icon: Tags },
-      { to: '/reports', label: 'Reports', icon: FileText },
-      { to: '/notifications', label: 'Notifications', icon: Bell },
-      { to: '/settings', label: 'Settings', icon: Settings },
+      { to: '/categories', labelKey: 'nav.categories', icon: Tags },
+      { to: '/reports', labelKey: 'nav.reports', icon: FileText },
+      { to: '/notifications', labelKey: 'nav.notifications', icon: Bell },
+      { to: '/settings', labelKey: 'nav.settings', icon: Settings },
     ],
   },
 ]
 
 /** Bottom bar on phones: the five destinations used most often. */
 export const MOBILE_NAV_ITEMS: NavItem[] = [
-  { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
-  { to: '/transactions', label: 'Activity', icon: ArrowLeftRight },
-  { to: '/budgets', label: 'Budgets', icon: PiggyBank },
-  { to: '/analytics', label: 'Insights', icon: BarChart3 },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/dashboard', labelKey: 'nav.home', icon: LayoutDashboard },
+  { to: '/transactions', labelKey: 'nav.activity', icon: ArrowLeftRight },
+  { to: '/budgets', labelKey: 'nav.budgets', icon: PiggyBank },
+  { to: '/analytics', labelKey: 'nav.insights', icon: BarChart3 },
+  { to: '/settings', labelKey: 'nav.settings', icon: Settings },
 ]

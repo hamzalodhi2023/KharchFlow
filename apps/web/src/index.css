@@ -412,3 +412,225 @@
     }
   }
 }
+
+/* --------------------------------------------------------------------------
+ * Text selection
+ *
+ * The installed PWA should feel native: long-pressing a card, chart or button
+ * must not start a selection or the iOS callout menu. Editable controls and
+ * explicitly copyable values opt back in, so copy/paste, form editing and the
+ * browser's own accessibility features keep working.
+ * -------------------------------------------------------------------------- */
+@layer base {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable='true'],
+  [contenteditable=''],
+  .selectable,
+  .select-text,
+  pre,
+  code {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  /* Chart labels are SVG text; never let a drag select them. */
+  .recharts-wrapper,
+  .recharts-wrapper * {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Language and direction
+ *
+ * Urdu gets a Nastaliq stack and Arabic/Persian a Naskh stack, both with
+ * system fallbacks so the UI still renders offline. Numbers stay isolated so
+ * bidi ordering never rewrites an amount or a date.
+ * -------------------------------------------------------------------------- */
+@layer base {
+  body {
+    font-family: var(--font-ui, var(--font-sans));
+  }
+
+  html[lang='ur'] {
+    --font-ui: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', 'Segoe UI',
+      Tahoma, sans-serif;
+  }
+
+  html[lang='ar'],
+  html[lang='fa'] {
+    --font-ui: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
+  }
+
+  html[lang='ur'] .tabular-nums,
+  html[lang='ur'] .numeric,
+  html[lang='ar'] .tabular-nums,
+  html[lang='ar'] .numeric,
+  html[lang='fa'] .tabular-nums,
+  html[lang='fa'] .numeric {
+    unicode-bidi: isolate;
+  }
+
+  /* Charts stay LTR: axes and tooltips read left-to-right in every language. */
+  html[dir='rtl'] .recharts-wrapper,
+  html[dir='rtl'] .recharts-wrapper text {
+    direction: ltr;
+  }
+
+  html[dir='rtl'] .tabular-nums {
+    unicode-bidi: isolate;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Urdu typography (Nastaliq)
+ *
+ * Noto Nastaliq Urdu draws ascenders and deep descenders well outside the
+ * Latin em box. Tailwind's fixed heights (`h-9`…) and `.truncate`
+ * (`overflow: hidden`) therefore cut the bottom of words off. These rules are
+ * unlayered on purpose: they must beat the utilities layer, but only when the
+ * document language is Urdu, so every other language keeps its exact layout.
+ * -------------------------------------------------------------------------- */
+html[lang='ur'] body {
+  line-height: 1.9;
+}
+
+/* Tailwind text utilities carry their own line-height; raise it for Urdu. */
+html[lang='ur'] :is(.text-xs, .text-sm, .text-base) {
+  line-height: 2;
+}
+
+html[lang='ur'] :is(.text-lg, .text-xl, .text-2xl, .text-3xl) {
+  line-height: 1.7;
+}
+
+html[lang='ur'] :is(h1, h2, h3, h4) {
+  line-height: 1.7;
+}
+
+/*
+ * Fixed control heights clip Nastaliq. Let each control grow to its natural
+ * height while keeping the original size as the minimum touch target.
+ */
+html[lang='ur'] :is(.h-9, .h-10, .h-11, .h-12) {
+  height: auto;
+}
+
+html[lang='ur'] .h-9 {
+  min-height: 2.5rem;
+}
+
+html[lang='ur'] .h-10 {
+  min-height: 2.75rem;
+}
+
+html[lang='ur'] .h-11 {
+  min-height: 3rem;
+}
+
+html[lang='ur'] .h-12 {
+  min-height: 3.25rem;
+}
+
+/* Tailwind's responsive height utilities use a `sm:` class token. */
+html[lang='ur'] :is([class~='sm:h-9'], [class~='sm:h-10'], [class~='sm:h-11'], [class~='sm:h-12']) {
+  height: auto;
+}
+
+html[lang='ur'] [class~='sm:h-9'] {
+  min-height: 2.5rem;
+}
+
+html[lang='ur'] [class~='sm:h-10'] {
+  min-height: 2.75rem;
+}
+
+html[lang='ur'] [class~='sm:h-11'] {
+  min-height: 3rem;
+}
+
+html[lang='ur'] :is(button, a, input, select, textarea, [role='option']) {
+  line-height: 1.9;
+}
+
+/*
+ * `.truncate` hides vertical overflow as well as horizontal. Under Urdu it
+ * wraps instead of clipping; tabular money values keep a single line but are
+ * never clipped vertically because the rule above removes overflow: hidden.
+ */
+html[lang='ur'] .truncate {
+  /* Keep the element's own clipping (so nothing overlaps a neighbour), but add
+     vertical breathing room inside the clip box for Nastaliq descenders. */
+  padding-block: 0.3em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+html[lang='ur'] :is(.truncate.tabular-nums, .truncate.numeric) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+}
+
+/* Bottom tab bar: two-line Urdu labels are expected, so grow and clear space. */
+html[lang='ur'] [data-mobile-nav] a {
+  line-height: 1.8;
+}
+
+@media (max-width: 1023px) {
+  html[lang='ur'] #main-content {
+    padding-bottom: 9rem;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+ * Directional UI in RTL
+ *
+ * Icons that express reading direction (previous/next, back) are mirrored;
+ * semantic icons (income/expense, transfer, lock) are not. Layout itself uses
+ * logical properties, so nothing here changes box positions.
+ * -------------------------------------------------------------------------- */
+[dir='rtl'] [data-flip-icon] {
+  transform: scaleX(-1);
+}
+
+/* Chart SVG text and its HTML tooltip stay readable in RTL. */
+[dir='rtl'] .recharts-tooltip-wrapper {
+  direction: rtl;
+}
+
+/* Email/URL fields keep Latin ordering while staying aligned to the start. */
+[dir='rtl'] :is(input[type='email'], input[type='url'], input[type='tel']) {
+  direction: ltr;
+  text-align: end;
+}
+
+/*
+ * Arabic and Persian: Naskh also paints below the Latin line box. Give RTL
+ * text containers the same internal breathing room as Urdu, without changing
+ * clipping or overflow, and slightly more leading for long Arabic sentences.
+ */
+html[lang='ar'] body,
+html[lang='fa'] body {
+  line-height: 1.85;
+}
+
+[dir='rtl'] .truncate {
+  padding-block: 0.4em;
+}
+
+html[lang='ur'] [data-mobile-nav] a {
+  line-height: 2;
+}

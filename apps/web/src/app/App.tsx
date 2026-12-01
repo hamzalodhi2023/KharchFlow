@@ -6,9 +6,23 @@ import { OfflineSyncProvider } from '@/offline/context'
 import { NotificationBridge } from '@/features/notifications/notification-bridge'
 import { AppErrorBoundary } from '@/components/common/error-boundary'
 import { supabaseConfigError } from '@/lib/supabase'
+import { I18nProvider, useI18n } from '@/i18n'
 import { ThemeProvider } from './providers/theme-provider'
 import { QueryProvider } from './providers/query-provider'
 import { router } from './router'
+
+/** Toasts follow the reading direction instead of a fixed physical corner. */
+function AppToaster() {
+  const { isRtl } = useI18n()
+  return (
+    <Toaster
+      position={isRtl ? 'top-left' : 'top-right'}
+      richColors
+      closeButton
+      toastOptions={{ className: 'text-sm' }}
+    />
+  )
+}
 
 function ConfigNotice({ message }: { message: string }) {
   return (
@@ -31,29 +45,28 @@ export function App() {
   if (supabaseConfigError) {
     return (
       <ThemeProvider>
-        <ConfigNotice message={supabaseConfigError} />
+        <I18nProvider>
+          <ConfigNotice message={supabaseConfigError} />
+        </I18nProvider>
       </ThemeProvider>
     )
   }
 
   return (
     <ThemeProvider>
-      <QueryProvider>
-        <AuthProvider>
-          <OfflineSyncProvider>
-            <NotificationBridge />
-            <AppErrorBoundary>
-              <RouterProvider router={router} />
-            </AppErrorBoundary>
-            <Toaster
-              position="top-right"
-              richColors
-              closeButton
-              toastOptions={{ className: 'text-sm' }}
-            />
-          </OfflineSyncProvider>
-        </AuthProvider>
-      </QueryProvider>
+      <I18nProvider>
+        <QueryProvider>
+          <AuthProvider>
+            <OfflineSyncProvider>
+              <NotificationBridge />
+              <AppErrorBoundary>
+                <RouterProvider router={router} />
+              </AppErrorBoundary>
+              <AppToaster />
+            </OfflineSyncProvider>
+          </AuthProvider>
+        </QueryProvider>
+      </I18nProvider>
     </ThemeProvider>
   )
 }

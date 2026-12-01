@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/common/empty-state'
 import { ErrorState } from '@/components/common/error-state'
 import { PageLoading } from '@/components/common/loading-state'
 import { PageHeader } from '@/components/layout/page-header'
+import { useI18n } from '@/i18n'
 import { describeError } from '@/lib/errors'
 import { todayIso } from '@/lib/dates'
 import { percentLabel, sumMoney, usedPercent } from '@/lib/money'
@@ -19,6 +20,7 @@ import { BudgetForm } from './components/budget-form'
 import { useBudgetProgress, useDeleteBudget } from './hooks'
 
 export function BudgetsPage() {
+  const { t } = useI18n()
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: budgets, isLoading, isError, error, refetch } = useBudgetProgress()
   const deleteBudget = useDeleteBudget()
@@ -69,7 +71,7 @@ export function BudgetsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Budgets"
+        title={t('nav.budgets')}
         description="Limits per category, recalculated from your recorded spending."
         actions={
           <Button leftIcon={<Plus className="size-4" />} onClick={openCreate}>

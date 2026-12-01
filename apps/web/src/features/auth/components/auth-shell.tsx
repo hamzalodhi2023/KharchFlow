@@ -2,6 +2,7 @@ import { ArrowLeft, Check, LockKeyhole } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Brand } from '@/components/common/brand'
+import { useI18n } from '@/i18n'
 import { useOnline } from '@/lib/use-online'
 
 interface AuthShellProps {
@@ -19,12 +20,13 @@ const POINTS = [
 
 export function AuthShell({ title, description, children, footer }: AuthShellProps) {
   const online = useOnline()
+  const { t } = useI18n()
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-brand-950 p-10 text-white lg:flex">
         <div
-          className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-brand-500/20 blur-3xl"
+          className="pointer-events-none absolute end-[-6rem] -top-24 size-96 rounded-full bg-brand-500/20 blur-3xl"
           aria-hidden="true"
         />
         <Link to="/" className="relative inline-flex items-center gap-2 text-white" aria-label="SpendWise home">
@@ -65,7 +67,7 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
             to="/"
             className="mb-6 inline-flex w-fit items-center gap-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
           >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            <ArrowLeft data-flip-icon className="size-3.5" aria-hidden="true" />
             Back to home
           </Link>
 
@@ -77,8 +79,7 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
               role="status"
               className="mt-4 rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink-muted"
             >
-              You are offline. Signing in needs a connection, but anything already saved on this
-              device stays available.
+              {t('auth.offlineNotice')}
             </p>
           )}
 

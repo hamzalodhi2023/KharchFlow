@@ -37,7 +37,7 @@ export function MobileDrawer({ open, onClose, children }: MobileDrawerProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Navigation"
-        className="absolute inset-y-0 left-0 flex w-[86%] max-w-xs flex-col border-r border-line bg-surface shadow-pop animate-in-up"
+        className="absolute inset-y-0 start-0 flex w-[86%] max-w-xs flex-col border-e border-line bg-surface shadow-pop animate-in-up"
       >
         <div className="flex h-16 items-center justify-between border-b border-line px-4">
           <Brand to="/dashboard" />

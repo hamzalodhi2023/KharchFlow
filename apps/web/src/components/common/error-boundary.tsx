@@ -68,7 +68,7 @@ export class AppErrorBoundary extends Component<
               Dashboard
             </button>
           </div>
-          <details className="mt-5 text-left">
+          <details className="mt-5 text-start">
             <summary className="cursor-pointer text-xs text-ink-subtle">Technical details</summary>
             <p className="mt-2 break-words rounded-lg bg-canvas p-2 font-mono text-[11px] leading-relaxed text-ink-muted">
               {error.message}

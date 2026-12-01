@@ -36,17 +36,19 @@ export function Switch({
       disabled={disabled}
       onClick={() => onCheckedChange?.(!checked)}
       className={cn(
-        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors',
+        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border p-0.5 transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
         checked ? 'border-brand bg-brand' : 'border-line-strong bg-line',
         disabled ? 'cursor-not-allowed opacity-55' : 'cursor-pointer',
         className,
       )}
     >
+      {/* Logical margin instead of a translate: the knob moves towards the end
+          in both LTR and RTL without a direction-specific transform. */}
       <span
         className={cn(
-          'pointer-events-none block size-5 rounded-full bg-surface shadow-sm transition-transform duration-150',
-          checked ? 'translate-x-[21px]' : 'translate-x-0.5',
+          'pointer-events-none block size-5 rounded-full bg-surface shadow-sm transition-all duration-150',
+          checked && 'ms-auto',
         )}
         aria-hidden="true"
       />

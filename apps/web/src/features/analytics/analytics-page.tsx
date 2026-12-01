@@ -11,7 +11,9 @@ import { EmptyState } from '@/components/common/empty-state'
 import { ErrorState } from '@/components/common/error-state'
 import { PageLoading } from '@/components/common/loading-state'
 import { StatCard } from '@/components/common/stat-card'
+import { SelectMenu } from '@/components/ui/select-menu'
 import { PageHeader } from '@/components/layout/page-header'
+import { useI18n } from '@/i18n'
 import { useAccountBalances } from '@/features/accounts/hooks'
 import { useCurrency } from '@/hooks/use-currency'
 import { addMonths, currentMonthBounds, formatRangeLabel } from '@/lib/dates'
@@ -38,6 +40,7 @@ export function AnalyticsPage() {
   const [trendMonths, setTrendMonths] = useState(6)
 
   const { format } = useCurrency()
+  const { t } = useI18n()
   const summary = useFinancialSummary(range.start, range.end)
   const balance = useTotalBalance()
   const trends = useMonthlyTrends(trendMonths)
@@ -57,7 +60,7 @@ export function AnalyticsPage() {
   if (isLoading) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Analytics" />
+        <PageHeader title={t('analytics.title')} />
         <PageLoading cards={4} rows={3} />
       </div>
     )
@@ -68,51 +71,53 @@ export function AnalyticsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Analytics"
-        description="Every figure comes from the database's own summary functions for the range you pick."
+        title={t('analytics.title')}
+        description={t('analytics.description')}
         actions={
           <Link to="/reports" className={buttonStyles({ variant: 'outline', size: 'sm' })}>
-            Build a report
+            {t('nav.reports')}
           </Link>
         }
       />
 
+      {/*
+        All three filters share one grid row and top alignment. The dropdowns
+        previously used `items-end` inside a shorter column, so they were pushed
+        below the date inputs' baseline and their menus opened past the card.
+        `SelectMenu` also anchors its popover to the trigger width instead of the
+        column, which keeps it inside the card at every width.
+      */}
       <Card className="p-4">
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <DateRangePicker range={range} onChange={setRange} idPrefix="analytics-range" />
-          <div className="flex flex-wrap items-end gap-2">
-            <div>
-              <label htmlFor="breakdown-type" className="mb-1 block text-xs font-medium text-ink-muted">
-                Breakdown
-              </label>
-              <select
-                id="breakdown-type"
-                value={breakdownType}
-                onChange={(event) => setBreakdownType(event.target.value as 'expense' | 'income')}
-                className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-sm text-ink"
-              >
-                <option value="expense">Expenses</option>
-                <option value="income">Income</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="trend-months" className="mb-1 block text-xs font-medium text-ink-muted">
-                Trend window
-              </label>
-              <select
-                id="trend-months"
-                value={trendMonths}
-                onChange={(event) => setTrendMonths(Number(event.target.value))}
-                className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-sm text-ink"
-              >
-                <option value={6}>6 months</option>
-                <option value={12}>12 months</option>
-              </select>
-            </div>
-          </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1fr)] xl:items-start">
+          <DateRangePicker
+            range={range}
+            onChange={setRange}
+            idPrefix="analytics-range"
+            className="sm:col-span-2 xl:col-span-1"
+          />
+          <SelectMenu
+            id="breakdown-type"
+            label={t('analytics.breakdown')}
+            value={breakdownType}
+            onChange={setBreakdownType}
+            options={[
+              { value: 'expense', label: t('analytics.expenses') },
+              { value: 'income', label: t('analytics.income') },
+            ]}
+          />
+          <SelectMenu
+            id="trend-months"
+            label={t('analytics.trendWindow')}
+            value={String(trendMonths)}
+            onChange={(value) => setTrendMonths(Number(value))}
+            options={[
+              { value: '6', label: t('analytics.months6') },
+              { value: '12', label: t('analytics.months12') },
+            ]}
+          />
         </div>
         <p className="mt-2 text-xs text-ink-subtle">
-          Reporting on {formatRangeLabel(range.start, range.end)}
+          {t('analytics.reportingOn', { range: formatRangeLabel(range.start, range.end) })}
         </p>
       </Card>
 
@@ -121,14 +126,14 @@ export function AnalyticsPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            label="Income"
+            label={t('analytics.income')}
             value={format(summaryData?.total_income ?? 0)}
             hint={`${summaryData?.income_count ?? 0} entries`}
             icon={ArrowDownLeft}
             tone="positive"
           />
           <StatCard
-            label="Expenses"
+            label={t('analytics.expenses')}
             value={format(summaryData?.total_expenses ?? 0)}
             hint={`${summaryData?.expense_count ?? 0} entries`}
             icon={ArrowUpRight}
@@ -153,7 +158,7 @@ export function AnalyticsPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <ChartContainer
-          title="Income and expenses"
+          title={t('analytics.incomeAndExpenses')}
           description={`Last ${trendMonths} months`}
           isLoading={trends.isLoading}
           error={trends.error}
@@ -167,7 +172,7 @@ export function AnalyticsPage() {
         </ChartContainer>
 
         <ChartContainer
-          title={breakdownType === 'expense' ? 'Spending by category' : 'Income by category'}
+          title={breakdownType === 'expense' ? t('analytics.spendingByCategory') : t('analytics.income')}
           description="For the selected range"
           isLoading={breakdown.isLoading}
           error={breakdown.error}
@@ -176,7 +181,7 @@ export function AnalyticsPage() {
           emptyDescription="Try a wider date range."
           height={300}
         >
-          <ul className="flex h-full flex-col justify-center gap-2.5 overflow-y-auto pr-1 scrollbar-slim">
+          <ul className="flex h-full flex-col justify-center gap-2.5 overflow-y-auto pe-1 scrollbar-slim">
             {(breakdown.data ?? []).map((row) => (
               <li key={`${row.category_id ?? 'none'}-${row.category_name}`}>
                 <div className="flex items-center justify-between gap-2 text-xs">
@@ -204,7 +209,7 @@ export function AnalyticsPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartContainer
-          title="Top spending categories"
+          title={t('analytics.topCategories')}
           description="Largest expenses in the selected range"
           isLoading={topCategories.isLoading}
           error={topCategories.error}
@@ -217,7 +222,7 @@ export function AnalyticsPage() {
 
         <Card className="flex flex-col">
           <CardHeader
-            title="Account balance overview"
+            title={t('analytics.accountOverview')}
             description="Current balances from the balances view"
             action={
               <Link to="/accounts" className="text-xs font-medium text-brand hover:underline">
@@ -262,7 +267,7 @@ export function AnalyticsPage() {
 
       <Card>
         <CardHeader
-          title="Budget utilization"
+          title={t('analytics.budgetUtilization')}
           description="Budgets covering the end of the selected range"
           action={
             <Link to="/budgets" className="text-xs font-medium text-brand hover:underline">

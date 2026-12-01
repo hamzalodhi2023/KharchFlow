@@ -51,7 +51,7 @@ export function InstallAppCard() {
             </p>
             <div className="rounded-lg border border-line bg-canvas px-3 py-2.5">
               <p className="text-sm font-medium text-ink">{instructions.title}</p>
-              <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-sm text-ink-muted">
+              <ol className="mt-1.5 list-decimal space-y-1 ps-5 text-sm text-ink-muted">
                 {instructions.steps.map((step) => (
                   <li key={step}>{step}</li>
                 ))}

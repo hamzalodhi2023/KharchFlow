@@ -30,16 +30,18 @@ import { AppLockCard } from './components/app-lock-card'
 import { InstallAppCard } from './components/install-app-card'
 import { NotificationSoundCard } from './components/notification-sound-card'
 import { ThemePicker } from './components/theme-picker'
+import { LanguageCard } from './components/language-card'
+import { useI18n } from '@/i18n'
 import { formatDate } from '@/lib/dates'
 import { describeError } from '@/lib/errors'
 import { cn } from '@/lib/cn'
 
 type TabKey = 'profile' | 'preferences' | 'security'
 
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'profile', label: 'Profile' },
-  { key: 'preferences', label: 'Preferences' },
-  { key: 'security', label: 'Security' },
+const TABS: { key: TabKey; labelKey: 'settings.profile' | 'settings.preferences' | 'settings.security' }[] = [
+  { key: 'profile', labelKey: 'settings.profile' },
+  { key: 'preferences', labelKey: 'settings.preferences' },
+  { key: 'security', labelKey: 'settings.security' },
 ]
 
 export function SettingsPage() {
@@ -52,6 +54,7 @@ export function SettingsPage() {
   const updateProfile = useUpdateProfile()
   const navigate = useNavigate()
   const client = useQueryClient()
+  const { t } = useI18n()
 
   const [profileError, setProfileError] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
@@ -148,7 +151,7 @@ export function SettingsPage() {
   if (isLoading) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Settings" />
+        <PageHeader title={t('settings.title')} />
         <PageLoading cards={2} rows={3} />
       </div>
     )
@@ -157,7 +160,7 @@ export function SettingsPage() {
   if (isError) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Settings" />
+        <PageHeader title={t('settings.title')} />
         <ErrorState error={error} title="Could not load your profile" onRetry={() => void refetch()} />
       </div>
     )
@@ -165,9 +168,9 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Settings" description="Your profile, display preferences and account security." />
+      <PageHeader title={t('settings.title')} description={t('settings.description')} />
 
-      <div className="flex gap-1 overflow-x-auto rounded-lg border border-line bg-surface p-1" role="tablist" aria-label="Settings sections">
+      <div className="flex gap-1 overflow-x-auto rounded-lg border border-line bg-surface p-1" role="tablist" aria-label={t('settings.title')}>
         {TABS.map((item) => (
           <button
             key={item.key}
@@ -183,14 +186,14 @@ export function SettingsPage() {
               tab === item.key ? 'bg-brand-soft text-brand' : 'text-ink-muted hover:text-ink',
             )}
           >
-            {item.label}
+            {t(item.labelKey)}
           </button>
         ))}
       </div>
 
       {tab === 'profile' ? (
         <Card id="panel-profile" role="tabpanel" aria-labelledby="tab-profile">
-          <CardHeader title="Profile" description="This is the name shown across SpendWise." />
+          <CardHeader title={t('settings.profile')} description="This is the name shown across SpendWise." />
           <CardContent>
             <form onSubmit={submitProfile} className="space-y-4" noValidate>
               {profileError ? (
@@ -237,9 +240,11 @@ export function SettingsPage() {
 
       {tab === 'preferences' ? (
         <div id="panel-preferences" role="tabpanel" aria-labelledby="tab-preferences" className="space-y-4">
+          <LanguageCard />
+
           <Card>
             <CardHeader
-              title="Appearance"
+              title={t('settings.appearance')}
               description="Five light palettes, five dark palettes — stored on this device."
             />
             <CardContent>
@@ -257,7 +262,7 @@ export function SettingsPage() {
 
           <Card>
             <CardHeader
-              title="Currency and timezone"
+              title={t('settings.currencyTimezone')}
               description="Stored on your profile and used to format every amount."
             />
             <CardContent>
@@ -308,7 +313,7 @@ export function SettingsPage() {
                 </p>
 
                 <Button type="submit" isLoading={updateProfile.isPending}>
-                  Save preferences
+                  {t('settings.savePreferences')}
                 </Button>
               </form>
             </CardContent>
@@ -321,7 +326,7 @@ export function SettingsPage() {
           <AppLockCard />
 
           <Card>
-            <CardHeader title="Change password" description="Confirm your current password first." />
+            <CardHeader title={t('settings.changePassword')} description="Confirm your current password first." />
             <CardContent>
               <form onSubmit={submitPassword} className="space-y-4" noValidate>
                 {passwordError ? (

@@ -19,6 +19,7 @@ import { useRecentTransactions } from '@/features/transactions/hooks'
 import { formatDate, formatMonth, currentMonthBounds, todayIso } from '@/lib/dates'
 import { percentLabel, sumMoney, usedPercent } from '@/lib/money'
 import { useCurrency } from '@/hooks/use-currency'
+import { useI18n } from '@/i18n'
 import { ACCOUNT_TYPE_LABELS } from '@spendwise/shared'
 import { CategoryDonut } from './components/category-donut'
 import { IncomeExpenseChart } from './components/income-expense-chart'
@@ -31,6 +32,7 @@ function currentBudgets(budgets: BudgetProgress[]): BudgetProgress[] {
 export function DashboardPage() {
   const month = currentMonthBounds()
   const { format, formatCompact } = useCurrency()
+  const { t } = useI18n()
 
   const summary = useFinancialSummary(month.start, month.end)
   const balance = useTotalBalance()
@@ -51,7 +53,10 @@ export function DashboardPage() {
   if (isLoading) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Dashboard" description={`Your money in ${formatMonth(month.start)}.`} />
+        <PageHeader
+          title={t('dashboard.title')}
+          description={t('dashboard.description', { month: formatMonth(month.start) })}
+        />
         <PageLoading cards={4} rows={4} />
       </div>
     )
@@ -60,7 +65,7 @@ export function DashboardPage() {
   if (summary.isError && balance.isError && accounts.isError) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Dashboard" />
+        <PageHeader title={t('dashboard.title')} />
         <ErrorState
           title="Could not load your dashboard"
           error={summary.error ?? balance.error ?? accounts.error}
@@ -83,16 +88,16 @@ export function DashboardPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Dashboard"
-        description={`Your money in ${formatMonth(month.start)}.`}
+        title={t('dashboard.title')}
+        description={t('dashboard.description', { month: formatMonth(month.start) })}
         actions={
           <>
             <Link to="/reports" className={buttonStyles({ variant: 'outline', size: 'sm' })}>
-              Reports
+              {t('nav.reports')}
             </Link>
             <Link to="/transactions?new=1" className={buttonStyles({ size: 'sm' })}>
               <Plus className="size-4" aria-hidden="true" />
-              Add transaction
+              {t('topbar.newTransaction')}
             </Link>
           </>
         }
@@ -115,51 +120,16 @@ export function DashboardPage() {
         </Card>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Total balance"
-          value={format(balance.data ?? 0)}
-          hint={`${accountList.length} ${accountList.length === 1 ? 'account' : 'accounts'}`}
-          icon={Wallet}
-          tone="brand"
-        />
-        <StatCard
-          label="Income this month"
-          value={format(summaryData?.total_income ?? 0)}
-          hint={`${summaryData?.income_count ?? 0} transactions`}
-          icon={ArrowDownLeft}
-          tone="positive"
-        />
-        <StatCard
-          label="Expenses this month"
-          value={format(summaryData?.total_expenses ?? 0)}
-          hint={`${summaryData?.expense_count ?? 0} transactions`}
-          icon={ArrowUpRight}
-          tone="critical"
-        />
-        <StatCard
-          label="Savings this month"
-          value={format(summaryData?.net_savings ?? 0)}
-          hint={
-            summaryData
-              ? `${percentLabel(Number(summaryData.savings_rate.toFixed(1)))} of income kept`
-              : 'No income recorded yet'
-          }
-          icon={PiggyBank}
-          tone="neutral"
-        />
-      </div>
-
       {hasAccounts ? (
         <Card>
           <CardHeader
-            title="Opening balance"
-            description="What your accounts already held on their opening dates."
-            action={<Badge tone="neutral">Not income</Badge>}
+            title={t('dashboard.openingBalance')}
+            description={t('dashboard.openingBalanceDesc')}
+            action={<Badge tone="neutral">{t('dashboard.notIncome')}</Badge>}
           />
           <CardContent className="grid gap-4 pt-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:items-center">
             <div className="min-w-0">
-              <p className="truncate text-2xl font-semibold tabular-nums text-ink" title={format(openingTotal)}>
+              <p className="truncate text-2xl font-semibold tabular-nums text-ink selectable" title={format(openingTotal)}>
                 {format(openingTotal)}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-ink-muted">
@@ -168,12 +138,14 @@ export function DashboardPage() {
                 twice.
               </p>
             </div>
-            <ul className="divide-y divide-line sm:border-l sm:border-line sm:pl-4">
+            <ul className="divide-y divide-line sm:border-s sm:border-line sm:ps-4">
               {accountList.slice(0, 4).map((account) => (
                 <li key={account.account_id} className="flex items-center justify-between gap-3 py-2">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-ink">{account.name}</p>
-                    <p className="text-xs text-ink-subtle">Opening on {formatDate(account.opening_date)}</p>
+                    <p className="text-xs text-ink-subtle">
+                      {t('dashboard.openingOn', { date: formatDate(account.opening_date) })}
+                    </p>
                   </div>
                   <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">
                     {format(account.opening_balance)}
@@ -190,9 +162,44 @@ export function DashboardPage() {
         </Card>
       ) : null}
 
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label={t('dashboard.totalBalance')}
+          value={format(balance.data ?? 0)}
+          hint={`${accountList.length} ${accountList.length === 1 ? 'account' : 'accounts'}`}
+          icon={Wallet}
+          tone="brand"
+        />
+        <StatCard
+          label={t('dashboard.incomeThisMonth')}
+          value={format(summaryData?.total_income ?? 0)}
+          hint={`${summaryData?.income_count ?? 0} transactions`}
+          icon={ArrowDownLeft}
+          tone="positive"
+        />
+        <StatCard
+          label={t('dashboard.expensesThisMonth')}
+          value={format(summaryData?.total_expenses ?? 0)}
+          hint={`${summaryData?.expense_count ?? 0} transactions`}
+          icon={ArrowUpRight}
+          tone="critical"
+        />
+        <StatCard
+          label={t('dashboard.savingsThisMonth')}
+          value={format(summaryData?.net_savings ?? 0)}
+          hint={
+            summaryData
+              ? `${percentLabel(Number(summaryData.savings_rate.toFixed(1)))} of income kept`
+              : 'No income recorded yet'
+          }
+          icon={PiggyBank}
+          tone="neutral"
+        />
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-3">
         <ChartContainer
-          title="Income vs expenses"
+          title={t('dashboard.incomeVsExpenses')}
           description="Last six months"
           isLoading={trends.isLoading}
           error={trends.error}
@@ -207,7 +214,7 @@ export function DashboardPage() {
 
         <Card className="flex flex-col">
           <CardHeader
-            title="Budget usage"
+            title={t('dashboard.budgetUsage')}
             description={`${activeBudgets.length} active ${activeBudgets.length === 1 ? 'budget' : 'budgets'}`}
             action={
               <Link to="/budgets" className="text-xs font-medium text-brand hover:underline">
@@ -286,7 +293,7 @@ export function DashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <ChartContainer
-          title="Spending by category"
+          title={t('dashboard.spendingByCategory')}
           description={formatMonth(month.start)}
           isLoading={breakdown.isLoading}
           error={breakdown.error}
@@ -301,7 +308,7 @@ export function DashboardPage() {
 
         <Card className="flex flex-col">
           <CardHeader
-            title="Account balances"
+            title={t('dashboard.accountBalances')}
             action={
               <Link to="/accounts" className="text-xs font-medium text-brand hover:underline">
                 View all
@@ -344,7 +351,7 @@ export function DashboardPage() {
         </Card>
 
         <Card className="flex flex-col">
-          <CardHeader title="This month" description={formatMonth(month.start)} />
+          <CardHeader title={t('dashboard.thisMonth')} description={formatMonth(month.start)} />
           <CardContent className="flex-1 space-y-3 pt-3">
             <dl className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
@@ -389,7 +396,7 @@ export function DashboardPage() {
 
       <Card>
         <CardHeader
-          title="Recent transactions"
+          title={t('dashboard.recentTransactions')}
           description="Your five most recent records"
           action={
             <Link to="/transactions" className="text-xs font-medium text-brand hover:underline">

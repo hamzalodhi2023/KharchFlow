@@ -13,16 +13,20 @@ import { StatCard } from '@/components/common/stat-card'
 import { PageHeader } from '@/components/layout/page-header'
 import { useCategoryBreakdown, useFinancialSummary, useMonthlyTrends } from '@/features/analytics/hooks'
 import { useCurrency } from '@/hooks/use-currency'
+import { useI18n } from '@/i18n'
 import { currentMonthBounds, formatMonth, formatRangeLabel } from '@/lib/dates'
 import { percentLabel } from '@/lib/money'
 import { describeError } from '@/lib/errors'
 import { downloadCsv, isExportFunctionConfigured, requestExport } from '@/services/reports'
 
-const EXPORT_TYPES: { value: 'all' | TransactionType; label: string }[] = [
-  { value: 'all', label: 'All transactions' },
-  { value: 'income', label: 'Income only' },
-  { value: 'expense', label: 'Expenses only' },
-  { value: 'transfer', label: 'Transfers only' },
+const EXPORT_TYPES: {
+  value: 'all' | TransactionType
+  labelKey: 'reports.allTransactions' | 'reports.incomeOnly' | 'reports.expensesOnly' | 'reports.transfersOnly'
+}[] = [
+  { value: 'all', labelKey: 'reports.allTransactions' },
+  { value: 'income', labelKey: 'reports.incomeOnly' },
+  { value: 'expense', labelKey: 'reports.expensesOnly' },
+  { value: 'transfer', labelKey: 'reports.transfersOnly' },
 ]
 
 export function ReportsPage() {
@@ -33,6 +37,7 @@ export function ReportsPage() {
   const [exportSource, setExportSource] = useState<'edge-function' | 'client' | null>(null)
 
   const { format } = useCurrency()
+  const { t } = useI18n()
   const summary = useFinancialSummary(range.start, range.end)
   const expenseBreakdown = useCategoryBreakdown(range.start, range.end, 'expense')
   const incomeBreakdown = useCategoryBreakdown(range.start, range.end, 'income')
@@ -71,11 +76,11 @@ export function ReportsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Reports"
-        description="Totals, category reports and a CSV of your records for any range."
+        title={t('reports.title')}
+        description={t('reports.description')}
         actions={
           <Button leftIcon={<Download className="size-4" />} onClick={handleExport} isLoading={isExporting}>
-            Export CSV
+            {t('reports.exportCsv')}
           </Button>
         }
       />
@@ -85,7 +90,7 @@ export function ReportsPage() {
           <DateRangePicker range={range} onChange={setRange} idPrefix="reports-range" />
           <div>
             <label htmlFor="export-type" className="mb-1 block text-xs font-medium text-ink-muted">
-              Rows to include
+              {t('reports.rowsToInclude')}
             </label>
             <Select
               id="export-type"
@@ -95,13 +100,15 @@ export function ReportsPage() {
             >
               {EXPORT_TYPES.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.labelKey)}
                 </option>
               ))}
             </Select>
           </div>
         </div>
-        <p className="mt-2 text-xs text-ink-subtle">Reporting on {formatRangeLabel(range.start, range.end)}</p>
+        <p className="mt-2 text-xs text-ink-subtle">
+          {t('analytics.reportingOn', { range: formatRangeLabel(range.start, range.end) })}
+        </p>
 
         <div className="mt-3 flex items-start gap-2 rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-ink-muted">
           <FileSpreadsheet className="mt-0.5 size-4 shrink-0 text-ink-subtle" aria-hidden="true" />
@@ -135,20 +142,20 @@ export function ReportsPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            label="Total income"
+            label={t('reports.totalIncome')}
             value={format(summaryData?.total_income ?? 0)}
             hint={`${summaryData?.income_count ?? 0} income entries`}
             isLoading={summary.isLoading}
           />
           <StatCard
-            label="Total expenses"
+            label={t('reports.totalExpenses')}
             value={format(summaryData?.total_expenses ?? 0)}
             hint={`${summaryData?.expense_count ?? 0} expense entries`}
             isLoading={summary.isLoading}
             tone="critical"
           />
           <StatCard
-            label="Net savings"
+            label={t('reports.netSavings')}
             value={format(summaryData?.net_savings ?? 0)}
             hint={`${summaryData?.transaction_count ?? 0} transactions`}
             isLoading={summary.isLoading}
@@ -166,7 +173,8 @@ export function ReportsPage() {
 
       <p className="text-xs text-ink-subtle">
         Income and expense totals cover recorded transactions only. Account opening balances are
-        reported separately on the dashboard and are never counted as income.
+        reported separately on the dashboard, are never counted as income, and are added to the CSV
+        as their own section so they are never counted as a transaction.
       </p>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -180,7 +188,7 @@ export function ReportsPage() {
           tone="critical"
         />
         <CategoryReportCard
-          title="Income report"
+          title={t('reports.incomeOnly')}
           description="Where money came from, by category"
           rows={incomeBreakdown.data ?? []}
           isLoading={incomeBreakdown.isLoading}
@@ -191,7 +199,7 @@ export function ReportsPage() {
       </div>
 
       <Card>
-        <CardHeader title="Monthly financial report" description="Last twelve months of income, expenses and net" />
+        <CardHeader title={t('reports.monthlyReport')} description="Last twelve months of income, expenses and net" />
         <CardContent className="pt-2">
           {trends.isLoading ? (
             <div className="h-32 animate-pulse rounded-lg bg-line/50" />
@@ -230,24 +238,24 @@ export function ReportsPage() {
                 <table className="w-full border-collapse text-sm">
                 <caption className="sr-only">Monthly income, expenses and net savings</caption>
                 <thead>
-                  <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-subtle">
-                    <th scope="col" className="py-2 pr-3 font-medium">Month</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-medium">Income</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-medium">Expenses</th>
-                    <th scope="col" className="py-2 text-right font-medium">Net</th>
+                  <tr className="border-b border-line text-start text-xs uppercase tracking-wide text-ink-subtle">
+                    <th scope="col" className="py-2 pe-3 font-medium">Month</th>
+                    <th scope="col" className="py-2 pe-3 text-end font-medium">Income</th>
+                    <th scope="col" className="py-2 pe-3 text-end font-medium">Expenses</th>
+                    <th scope="col" className="py-2 text-end font-medium">Net</th>
                   </tr>
                 </thead>
                 <tbody>
                   {monthlyRows.map((row) => (
                     <tr key={row.month_start} className="border-b border-line/60 last:border-0">
-                      <td className="py-2 pr-3 text-ink">{formatMonth(row.month_start)}</td>
-                      <td className="py-2 pr-3 text-right tabular-nums text-positive">{format(row.income)}</td>
-                      <td className="py-2 pr-3 text-right tabular-nums text-ink-muted">{format(row.expenses)}</td>
+                      <td className="py-2 pe-3 text-ink">{formatMonth(row.month_start)}</td>
+                      <td className="py-2 pe-3 text-end tabular-nums text-positive">{format(row.income)}</td>
+                      <td className="py-2 pe-3 text-end tabular-nums text-ink-muted">{format(row.expenses)}</td>
                       <td
                         className={
                           row.net >= 0
-                            ? 'py-2 text-right font-medium tabular-nums text-ink'
-                            : 'py-2 text-right font-medium tabular-nums text-critical'
+                            ? 'py-2 text-end font-medium tabular-nums text-ink'
+                            : 'py-2 text-end font-medium tabular-nums text-critical'
                         }
                       >
                         {format(row.net)}

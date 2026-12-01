@@ -1,6 +1,6 @@
 import type { TransactionType } from '@spendwise/shared'
-import { toCsv } from '../../../../supabase/functions/_shared/csv'
 import { functionUrl, publicApiKey, supabase } from '@/lib/supabase'
+import { buildExportCsv, type ExportAccountRow } from '@/lib/export-csv'
 
 const MAX_RANGE_DAYS = 366
 const PAGE_SIZE = 500
@@ -59,36 +59,39 @@ function assertRange(request: ExportRequest): void {
   }
 }
 
-function renderCsv(rows: ExportRow[], currency: string): string {
-  const headers = [
-    'Date',
-    'Title',
-    'Type',
-    'Amount',
-    'Currency',
-    'Category',
-    'Account',
-    'Transfer Account',
-    'Payment Method',
-    'Description',
-    'Notes',
-  ]
-  return toCsv(
-    headers,
-    rows.map((row) => [
-      row.transaction_date,
-      row.title,
-      row.type,
-      row.amount,
-      currency,
-      row.category?.name ?? '',
-      row.account?.name ?? '',
-      row.transfer_account?.name ?? '',
-      row.payment_method ?? '',
-      row.description ?? '',
-      row.notes ?? '',
-    ]),
-  )
+/**
+ * Opening balances live on the accounts table, not on transactions. They are
+ * exported as their own section so a transaction total can never include them.
+ * Deployments before migration 008 have no opening_date column; those fall back
+ * to the account's creation date.
+ */
+async function fetchOpeningAccounts(): Promise<ExportAccountRow[]> {
+  const withDate = await supabase
+    .from('accounts')
+    .select('name, opening_balance, opening_date, currency')
+    .order('name', { ascending: true })
+
+  if (!withDate.error) {
+    return (withDate.data ?? []) as unknown as ExportAccountRow[]
+  }
+
+  if (!/opening_date/i.test(`${withDate.error.message} ${withDate.error.details ?? ''}`)) {
+    throw withDate.error
+  }
+
+  const fallback = await supabase
+    .from('accounts')
+    .select('name, opening_balance, currency, created_at')
+    .order('name', { ascending: true })
+
+  if (fallback.error) throw fallback.error
+
+  return (fallback.data ?? []).map((row) => ({
+    name: row.name,
+    opening_balance: row.opening_balance,
+    currency: row.currency,
+    opening_date: row.created_at.slice(0, 10),
+  }))
 }
 
 /**
@@ -192,8 +195,13 @@ export async function requestExport(request: ExportRequest, currency: string): P
       'Could not reach the export-report Edge Function, so this file was generated in the browser from your own records.'
   }
 
-  const rows = await fetchRows(request)
-  return { csv: renderCsv(rows, currency), filename, source: 'client', ...(notice ? { notice } : {}) }
+  const [rows, accounts] = await Promise.all([fetchRows(request), fetchOpeningAccounts()])
+  return {
+    csv: buildExportCsv(rows, accounts, currency),
+    filename,
+    source: 'client',
+    ...(notice ? { notice } : {}),
+  }
 }
 
 /** Trigger a download in the browser without leaking a blob URL. */

@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { I18nProvider } from '@/i18n'
 import { AuthCallbackPage } from './auth-callback-page'
 
 const mocks = vi.hoisted(() => ({
@@ -18,14 +19,16 @@ vi.mock('../api', () => ({ resendConfirmation: mocks.resend }))
 
 function renderAt(url: string) {
   return render(
-    <MemoryRouter initialEntries={[url]}>
-      <Routes>
-        <Route path="/auth/callback" element={<AuthCallbackPage />} />
-        <Route path="/dashboard" element={<div>Dashboard page</div>} />
-        <Route path="/transactions" element={<div>Transactions page</div>} />
-        <Route path="/reset-password" element={<div>Reset password page</div>} />
-      </Routes>
-    </MemoryRouter>,
+    <I18nProvider>
+      <MemoryRouter initialEntries={[url]}>
+        <Routes>
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          <Route path="/dashboard" element={<div>Dashboard page</div>} />
+          <Route path="/transactions" element={<div>Transactions page</div>} />
+          <Route path="/reset-password" element={<div>Reset password page</div>} />
+        </Routes>
+      </MemoryRouter>
+    </I18nProvider>,
   )
 }
 

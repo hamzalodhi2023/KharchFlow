@@ -120,7 +120,7 @@ export function LandingPage() {
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link to="/sign-up" className={buttonStyles({ size: 'lg' })}>
                 Get started
-                <ArrowRight className="size-4" aria-hidden="true" />
+                <ArrowRight data-flip-icon className="size-4" aria-hidden="true" />
               </Link>
               <Link to="/sign-in" className={buttonStyles({ variant: 'outline', size: 'lg' })}>
                 Sign in

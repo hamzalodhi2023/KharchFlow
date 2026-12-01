@@ -27,13 +27,13 @@ export function TransactionTable({ rows, onEdit, onDelete }: TransactionTablePro
       <table className="w-full min-w-[720px] border-collapse text-sm">
         <caption className="sr-only">Transactions</caption>
         <thead>
-          <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-subtle">
+          <tr className="border-b border-line text-start text-xs uppercase tracking-wide text-ink-subtle">
             <th scope="col" className="px-4 py-2.5 font-medium">Date</th>
             <th scope="col" className="px-4 py-2.5 font-medium">Transaction</th>
             <th scope="col" className="px-4 py-2.5 font-medium">Type</th>
             <th scope="col" className="px-4 py-2.5 font-medium">Account</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-medium">Amount</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-medium">
+            <th scope="col" className="px-4 py-2.5 text-end font-medium">Amount</th>
+            <th scope="col" className="px-4 py-2.5 text-end font-medium">
               <span className="sr-only">Actions</span>
             </th>
           </tr>
@@ -75,7 +75,7 @@ export function TransactionTable({ rows, onEdit, onDelete }: TransactionTablePro
               </td>
               <td
                 className={cn(
-                  'whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums',
+                  'whitespace-nowrap px-4 py-3 text-end font-semibold tabular-nums',
                   row.type === 'income' ? 'text-positive' : 'text-ink',
                 )}
               >

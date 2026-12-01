@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/common/empty-state'
 import { PageHeader } from '@/components/layout/page-header'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { formatNotificationTime } from './format'
 import {
@@ -24,6 +25,7 @@ const TONE_STYLES: Record<AppNotification['tone'], string> = {
 type Filter = 'all' | 'unread'
 
 export function NotificationsPage() {
+  const { t } = useI18n()
   const notifications = useNotifications()
   const [filter, setFilter] = useState<Filter>('all')
 
@@ -33,7 +35,7 @@ export function NotificationsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Notifications"
+        title={t('nav.notifications')}
         description="Refreshes, sync results and other activity from your account."
         actions={
           <Button
@@ -123,7 +125,7 @@ export function NotificationsPage() {
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2 pl-11 sm:pl-0">
+                <div className="flex shrink-0 items-center gap-2 ps-11 sm:ps-0">
                   {item.read ? (
                     <span className="text-xs text-ink-subtle">Read</span>
                   ) : (

@@ -43,7 +43,7 @@ export function Pagination({ page, pageSize, total, onPageChange, className }: P
           disabled={page <= 1}
           aria-label="Previous page"
         >
-          <ChevronLeft className="size-4" aria-hidden="true" />
+          <ChevronLeft data-flip-icon className="size-4" aria-hidden="true" />
         </Button>
 
         <div className="hidden items-center gap-1 sm:flex">
@@ -82,7 +82,7 @@ export function Pagination({ page, pageSize, total, onPageChange, className }: P
           disabled={page >= totalPages}
           aria-label="Next page"
         >
-          <ChevronRight className="size-4" aria-hidden="true" />
+          <ChevronRight data-flip-icon className="size-4" aria-hidden="true" />
         </Button>
       </nav>
     </div>

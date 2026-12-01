@@ -27,6 +27,13 @@ interface ExportRequest {
   type?: 'income' | 'expense' | 'transfer'
 }
 
+interface AccountRow {
+  name: string
+  opening_balance: number | string | null
+  opening_date?: string | null
+  currency?: string | null
+}
+
 interface TransactionRow {
   id: string
   transaction_date: string
@@ -192,6 +199,36 @@ Deno.serve(async (request: Request): Promise<Response> => {
     })
   }
 
+  /**
+   * Opening balances are a separate table, never mixed into the transaction
+   * rows and never included in any transaction total. The migration that adds
+   * opening_date is optional, so the query falls back to created_at.
+   */
+  let accountRows: AccountRow[] = []
+  const withDate = await supabase
+    .from('accounts')
+    .select('name,opening_balance,opening_date,currency')
+    .order('name', { ascending: true })
+
+  if (!withDate.error) {
+    accountRows = (withDate.data ?? []) as unknown as AccountRow[]
+  } else {
+    const fallback = await supabase
+      .from('accounts')
+      .select('name,opening_balance,currency,created_at')
+      .order('name', { ascending: true })
+    if (fallback.error) {
+      console.error('export-report: accounts query failed', fallback.error.message)
+      return jsonResponse(500, { error: 'Could not load accounts' })
+    }
+    accountRows = (fallback.data ?? []).map((row) => ({
+      name: row.name as string,
+      opening_balance: row.opening_balance as number,
+      currency: row.currency as string,
+      opening_date: String(row.created_at).slice(0, 10),
+    }))
+  }
+
   const headers = [
     'Date',
     'Title',
@@ -220,7 +257,29 @@ Deno.serve(async (request: Request): Promise<Response> => {
     row.notes ?? '',
   ])
 
-  const csv = toCsv(headers, csvRows)
+  let openingTotal = 0
+  const openingRows = accountRows.map((account) => {
+    const amount = Number(account.opening_balance ?? 0)
+    if (Number.isFinite(amount)) openingTotal += amount
+    return [
+      account.name,
+      amount.toFixed(2),
+      account.currency || currency,
+      account.opening_date ?? '',
+    ]
+  })
+
+  const transactionSection = toCsv(headers, csvRows)
+  const openingSection = toCsv(
+    ['Account opening balances (not included in transaction totals)'],
+    [
+      ['Account', 'Opening Balance', 'Currency', 'Opening Date'],
+      ...openingRows,
+      ['Total opening balance', openingTotal.toFixed(2), currency, ''],
+    ],
+  )
+
+  const csv = `${transactionSection}\r\n${openingSection}`
   const filename = `spendwise-transactions-${start}-to-${end}.csv`
 
   return new Response(`\uFEFF${csv}`, {

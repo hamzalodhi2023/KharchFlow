@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/common/empty-state'
 import { ErrorState } from '@/components/common/error-state'
 import { PageLoading } from '@/components/common/loading-state'
 import { PageHeader } from '@/components/layout/page-header'
+import { useI18n } from '@/i18n'
 import { countCategoryUsage, type CategoryUsage } from '@/services/categories'
 import { describeError } from '@/lib/errors'
 import { cn } from '@/lib/cn'
@@ -39,6 +40,7 @@ interface DeleteState {
 }
 
 export function CategoriesPage() {
+  const { t } = useI18n()
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: categories, isLoading, isError, error, refetch } = useCategories()
   const deleteCategory = useDeleteCategory()
@@ -114,7 +116,7 @@ export function CategoriesPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Categories"
+        title={t('nav.categories')}
         description="Defaults are shared by everyone; your custom categories are yours alone."
         actions={
           <Button

@@ -2,6 +2,7 @@ import { useCallback, type ReactNode } from 'react'
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom'
 import { AlertTriangle, Home, RefreshCw, WifiOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useI18n } from '@/i18n'
 import { useOnline } from '@/lib/use-online'
 import { asRouteChunkError, clearReloadAttempt, reloadApp } from '@/lib/route-chunk'
 
@@ -21,13 +22,14 @@ function useRetry() {
 
 /** The way out of every non-fatal state: back into the app's own home screen. */
 function HomeLink() {
+  const { t } = useI18n()
   return (
     <Link
       to="/dashboard"
       className="inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-brand hover:underline"
     >
       <Home className="size-4" aria-hidden="true" />
-      Return home
+      {t('state.returnHome')}
     </Link>
   )
 }
@@ -49,7 +51,7 @@ function RecoveryFrame(props: {
         <div className="mt-2 text-sm leading-relaxed text-ink-muted">{props.body}</div>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{props.action}</div>
         {props.details ? (
-          <details className="mt-5 text-left">
+          <details className="mt-5 text-start">
             <summary className="cursor-pointer text-xs text-ink-subtle">Technical details</summary>
             <p className="mt-2 break-words rounded-lg bg-canvas p-2 font-mono text-[11px] leading-relaxed text-ink-muted">
               {props.details}
@@ -64,23 +66,18 @@ function RecoveryFrame(props: {
 /** The requested route chunk lives only on the server and the network is down. */
 function OfflineRecovery() {
   const { online, retry } = useRetry()
+  const { t } = useI18n()
 
   return (
     <RecoveryFrame
       icon={<WifiOff className="size-5 text-ink-muted" aria-hidden="true" />}
-      title="You are offline"
-      body={
-        <>
-          This part of SpendWise has not been downloaded to this device yet, and there is no
-          connection to fetch it. Everything you saved locally — including changes still waiting to
-          upload — is safe.
-        </>
-      }
+      title={t('state.offlineTitle')}
+      body={t('state.offlineDesc')}
       action={
         <>
           <Button onClick={retry} disabled={!online}>
             <RefreshCw className="size-4" aria-hidden="true" />
-            {online ? 'Try again' : 'Waiting for a connection…'}
+            {online ? t('common.tryAgain') : 'Waiting for a connection…'}
           </Button>
           <HomeLink />
         </>
@@ -92,13 +89,13 @@ function OfflineRecovery() {
 /** The page in this tab is from an older deployment than the server. */
 function StaleRecovery({ details }: { details?: string }) {
   const { retry } = useRetry()
+  const { t } = useI18n()
 
   return (
     <RecoveryFrame
       icon={<AlertTriangle className="size-5 text-ink-muted" aria-hidden="true" />}
-      title="SpendWise was updated"
-      body="This page was loaded from an older version of the app and one of its files is no longer
-        available. Reloading fetches the current version; nothing saved on this device is affected."
+      title={t('state.staleTitle')}
+      body={t('state.staleDesc')}
       action={
         <>
           <Button onClick={retry}>
@@ -145,18 +142,18 @@ function UnreachableRecovery({ details }: { details?: string }) {
 /** The server is reachable and serving this build, but the file is missing. */
 function UnavailableRecovery({ details }: { details?: string }) {
   const { retry } = useRetry()
+  const { t } = useI18n()
 
   return (
     <RecoveryFrame
       icon={<AlertTriangle className="size-5 text-ink-muted" aria-hidden="true" />}
-      title="This screen could not be loaded"
-      body="SpendWise is running the version the server is serving, but one of this screen's files
-        is missing. Nothing saved on this device was affected."
+      title={t('state.unavailableTitle')}
+      body={t('state.unavailableDesc')}
       action={
         <>
           <Button onClick={retry}>
             <RefreshCw className="size-4" aria-hidden="true" />
-            Try again
+            {t('common.tryAgain')}
           </Button>
           <HomeLink />
         </>

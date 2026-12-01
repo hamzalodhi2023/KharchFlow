@@ -9,6 +9,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { signOutSafely } from '@/features/auth/sign-out'
 import { useProfileQuery } from '@/features/auth/hooks'
 import { useUnreadNotificationCount } from '@/features/notifications/store'
+import { useI18n } from '@/i18n'
 import { describeError } from '@/lib/errors'
 import { cn } from '@/lib/cn'
 import { ThemeToggle } from './theme-toggle'
@@ -28,6 +29,7 @@ function UserMenu() {
   const containerRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const client = useQueryClient()
+  const { t } = useI18n()
 
   useEffect(() => {
     if (!open) return
@@ -58,7 +60,7 @@ function UserMenu() {
           `${pending} ${pending === 1 ? 'change is' : 'changes are'} saved on this device and will sync after you sign in again.`,
         )
       } else {
-        toast.success('Signed out')
+        toast.success(t('topbar.signedOut'))
       }
     } catch (error) {
       toast.error(describeError(error, 'Could not sign out.'))
@@ -70,10 +72,10 @@ function UserMenu() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 transition-colors hover:bg-canvas"
+        className="flex items-center gap-2 rounded-lg py-1 ps-1 pe-2 transition-colors hover:bg-canvas"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Account menu"
+        aria-label={t('topbar.accountMenu')}
       >
         <span className="flex size-8 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
           {initials(name)}
@@ -85,7 +87,7 @@ function UserMenu() {
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-full z-40 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-elevated shadow-pop animate-in-up"
+          className="absolute end-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-line bg-elevated shadow-pop animate-in-up"
         >
           <div className="border-b border-line px-3 py-2.5">
             <p className="truncate text-sm font-medium text-ink">{name}</p>
@@ -98,7 +100,7 @@ function UserMenu() {
             className="flex items-center gap-2 px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
           >
             <UserRound className="size-4" aria-hidden="true" />
-            Profile
+            {t('topbar.profile')}
           </Link>
           <Link
             to="/settings?tab=preferences"
@@ -107,7 +109,7 @@ function UserMenu() {
             className="flex items-center gap-2 px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
           >
             <Settings className="size-4" aria-hidden="true" />
-            Preferences
+            {t('topbar.preferences')}
           </Link>
           <button
             type="button"
@@ -116,7 +118,7 @@ function UserMenu() {
             className="flex w-full items-center gap-2 border-t border-line px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
           >
             <LogOut className="size-4" aria-hidden="true" />
-            Sign out
+            {t('topbar.signOut')}
           </button>
         </div>
       ) : null}
@@ -126,6 +128,7 @@ function UserMenu() {
 
 export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const unreadNotifications = useUnreadNotificationCount()
+  const { t } = useI18n()
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-canvas/85 backdrop-blur supports-[backdrop-filter]:bg-canvas/70">
@@ -134,7 +137,7 @@ export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           type="button"
           onClick={onOpenSidebar}
           className="inline-flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted transition-colors hover:text-ink lg:hidden"
-          aria-label="Open navigation"
+          aria-label={t('nav.open')}
         >
           <Menu className="size-4" aria-hidden="true" />
         </button>
@@ -154,8 +157,8 @@ export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           className={cn(buttonStyles({ size: 'sm' }), 'gap-1.5')}
         >
           <Plus className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">New transaction</span>
-          <span className="sr-only sm:hidden">New transaction</span>
+          <span className="hidden sm:inline">{t('topbar.newTransaction')}</span>
+          <span className="sr-only sm:hidden">{t('topbar.newTransaction')}</span>
         </Link>
 
         <Link
@@ -163,14 +166,14 @@ export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           className="relative inline-flex size-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
           aria-label={
             unreadNotifications > 0
-              ? `Notifications, ${unreadNotifications} unread`
-              : 'Notifications'
+              ? `${t('topbar.notifications')}, ${unreadNotifications} ${t('topbar.unread')}`
+              : t('topbar.notifications')
           }
         >
           <Bell className="size-4" aria-hidden="true" />
           {unreadNotifications > 0 ? (
             <span
-              className="absolute right-1.5 top-1.5 size-2 rounded-full bg-brand ring-2 ring-canvas"
+              className="absolute end-1.5 top-1.5 size-2 rounded-full bg-brand ring-2 ring-canvas"
               aria-hidden="true"
             />
           ) : null}

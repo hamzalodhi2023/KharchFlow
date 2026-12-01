@@ -54,7 +54,7 @@ export function ChartTooltip({
                 aria-hidden="true"
               />
               <span className="min-w-0 truncate text-ink-muted">{entry.name ?? ''}</span>
-              <span className="ml-auto shrink-0 font-semibold tabular-nums text-ink">{value}</span>
+              <span className="ms-auto shrink-0 font-semibold tabular-nums text-ink">{value}</span>
             </li>
           )
         })}

@@ -62,7 +62,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         aria-invalid={invalid || undefined}
         className={cn(
           controlBase,
-          'h-10 appearance-none pl-3 pr-9 text-sm',
+          'h-10 appearance-none ps-3 pe-9 text-sm',
           invalid ? invalidClasses : validClasses,
           className,
         )}
@@ -71,7 +71,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         {children}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle"
+        className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle"
         aria-hidden="true"
       />
     </div>
@@ -98,7 +98,7 @@ export function Field({ label, htmlFor, hint, error, required, className, childr
     <div className={cn('space-y-1.5', className)}>
       <label htmlFor={id} className="block text-sm font-medium text-ink">
         {label}
-        {required ? <span className="ml-0.5 text-critical">*</span> : null}
+        {required ? <span className="ms-0.5 text-critical">*</span> : null}
       </label>
       <div data-describedby={describedBy}>{children}</div>
       {error ? (

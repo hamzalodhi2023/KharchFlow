@@ -26,7 +26,7 @@ function ThemeCard({ theme }: { theme: Theme }) {
       onBlur={() => previewTheme(null)}
       aria-pressed={isSaved}
       className={cn(
-        'group flex flex-col gap-2 rounded-xl border p-2.5 text-left transition-colors',
+        'group flex flex-col gap-2 rounded-xl border p-2.5 text-start transition-colors',
         isSaved ? 'border-brand ring-1 ring-brand/40' : 'border-line hover:border-line-strong',
       )}
     >

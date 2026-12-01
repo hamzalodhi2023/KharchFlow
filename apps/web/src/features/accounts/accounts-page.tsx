@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/common/empty-state'
 import { ErrorState } from '@/components/common/error-state'
 import { PageLoading } from '@/components/common/loading-state'
 import { PageHeader } from '@/components/layout/page-header'
+import { useI18n } from '@/i18n'
 import { describeError } from '@/lib/errors'
 import { useCurrency } from '@/hooks/use-currency'
 import { sumMoney } from '@/lib/money'
@@ -18,6 +19,7 @@ import { useAccountBalances, useDeleteAccount } from './hooks'
 import type { AccountDeleteMode } from '@/services/accounts'
 
 export function AccountsPage() {
+  const { t } = useI18n()
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: accounts, isLoading, isError, error, refetch } = useAccountBalances()
   const deleteAccount = useDeleteAccount()
@@ -70,7 +72,7 @@ export function AccountsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Accounts"
+        title={t('nav.accounts')}
         description="Cash, bank accounts and wallets with balances derived from your records."
         actions={
           <Button

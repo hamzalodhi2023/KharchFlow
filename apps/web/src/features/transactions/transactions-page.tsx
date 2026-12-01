@@ -15,6 +15,7 @@ import { LoadingState } from '@/components/common/loading-state'
 import { Pagination } from '@/components/common/pagination'
 import { SearchInput } from '@/components/common/search-input'
 import { PageHeader } from '@/components/layout/page-header'
+import { useI18n } from '@/i18n'
 import { useAccountBalances } from '@/features/accounts/hooks'
 import { useCategories } from '@/features/categories/hooks'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
@@ -35,6 +36,7 @@ const SORT_OPTIONS = [
 ] as const
 
 export function TransactionsPage() {
+  const { t } = useI18n()
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebouncedValue(search, 300)
@@ -120,7 +122,7 @@ export function TransactionsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Transactions"
+        title={t('nav.transactions')}
         description="Every income, expense and transfer you have recorded."
         actions={
           <Button
