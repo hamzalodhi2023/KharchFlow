@@ -17,6 +17,10 @@
  *      fall back to the cached shell, including when the server answers with
  *      an HTTP error rather than throwing.
  *
+ *   3. Every cache operation is optional. If storage is blocked, full or
+ *      corrupt, the request is still served from the network; a thrown cache
+ *      error must never reject a response the browser could have used.
+ *
  * Scope of caching is deliberately narrow: the public app shell, the manifest,
  * the icons and the same-origin files under /assets/. Nothing else is ever
  * intercepted — in particular no Supabase request, because every one of them is
@@ -161,14 +165,21 @@ self.addEventListener('fetch', (event) => {
   // Navigations first: an app route such as /auth/callback shares a prefix with
   // the API paths below and must still receive the cached shell when offline.
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirstShell(request))
+    event.respondWith(
+      // The handler already tolerates failure; this is a final guarantee that
+      // an unexpected bug still yields the shell instead of a network error.
+      networkFirstShell(request).catch(async () => (await matchCached('/index.html')) || offlinePage()),
+    )
     return
   }
 
   if (PRIVATE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return
 
   if (isStaticAsset(url)) {
-    event.respondWith(cacheFirstAsset(url))
+    // Never let an exception inside the cache path reject the response: a
+    // thrown service worker turns a perfectly good network asset into a failed
+    // script load. The last resort retries the network directly.
+    event.respondWith(cacheFirstAsset(url).catch(() => lastResortAsset(url)))
   }
 })
 
@@ -178,25 +189,72 @@ function isStaticAsset(url) {
 
 /** Fresh HTML whenever the network is up, cached shell as the offline fallback. */
 async function networkFirstShell(request) {
-  const cache = await caches.open(CACHE_NAME)
   try {
     // `no-cache` revalidates with the server so a new deployment is picked up
     // even when the HTTP cache still holds the previous index.html.
     const response = await fetch(request, { cache: 'no-cache' })
     if (response.ok) {
       if (!response.redirected) {
-        // Only the public document is stored — never the route's data.
-        await cache.put('/index.html', response.clone())
+        // Only the public document is stored — never the route's data. A
+        // failed write must not discard the fresh page we already have.
+        try {
+          await rememberAsset('/index.html', response.clone())
+        } catch {
+          // Storage full or read-only: keep serving the network document.
+        }
       }
       return response
     }
     // The network answered but the server could not (404/502/503/504): treat it
     // like being offline rather than handing the error page to the app.
-    return (await cache.match('/index.html')) || (await caches.match('/index.html')) || response
+    return (await matchCached('/index.html')) || response
   } catch {
-    const cached = (await cache.match('/index.html')) || (await caches.match('/index.html'))
-    if (cached) return cached
-    return offlinePage()
+    return (await matchCached('/index.html')) || offlinePage()
+  }
+}
+
+/**
+ * Cache access that can never throw.
+ *
+ * Opening storage may fail (storage blocked or evicted) and match/put may
+ * reject (quota exceeded, a corrupt entry). None of those is a reason to fail a
+ * request the network can still satisfy.
+ */
+async function openAppCache() {
+  try {
+    return await caches.open(CACHE_NAME)
+  } catch {
+    return null
+  }
+}
+
+/** This build's cache first, then every retained build. Never throws. */
+async function matchCached(key) {
+  const cache = await openAppCache()
+  if (cache) {
+    try {
+      const hit = await cache.match(key)
+      if (hit) return hit
+    } catch {
+      // Fall through to the other caches, then to the network.
+    }
+  }
+  try {
+    return (await caches.match(key)) || null
+  } catch {
+    return null
+  }
+}
+
+/** Best-effort write; a full or read-only cache must not affect the response. */
+async function rememberAsset(key, response) {
+  const cache = await openAppCache()
+  if (!cache) return
+  try {
+    await cache.put(key, response)
+  } catch {
+    // Quota exceeded, storage evicted or writes blocked: the caller still has
+    // a valid network response to return.
   }
 }
 
@@ -228,33 +286,71 @@ main{max-width:26rem;text-align:center}h1{font-size:1.15rem;margin:0 0 .5rem}p{m
  *   - the network being unreachable with nothing cached
  */
 async function cacheFirstAsset(url) {
-  const cache = await caches.open(CACHE_NAME)
   // A tab opened before an update may ask for a chunk from a previous build,
   // which now lives only in a retained cache.
-  const cached = (await cache.match(url.pathname)) || (await caches.match(url.pathname))
-  if (cached) return cached
+  const cached = await matchCached(url.pathname)
+  // A response poisoned with the SPA shell must never be handed to a script or
+  // stylesheet request; fall through and try the network instead.
+  if (cached && !(url.pathname.startsWith('/assets/') && isHtmlResponse(cached))) return cached
 
   let response
   try {
     response = await fetch(url.href)
   } catch {
-    return new Response('SpendWise is offline and this file is not cached.', {
-      status: 503,
-      statusText: 'Service Unavailable',
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-    })
+    return assetUnavailable()
   }
 
-  const contentType = response.headers.get('content-type') || ''
-  const htmlInDisguise = response.ok && /text\/html/i.test(contentType)
+  const htmlInDisguise = response.ok && isHtmlResponse(response)
   if (htmlInDisguise && url.pathname.startsWith('/assets/')) {
     // The single-page rewrite answers for a removed chunk. Never store HTML
     // under a .js name, and fail the import explicitly.
-    return new Response('Not found', { status: 404, statusText: 'Not Found' })
+    return notFound()
   }
 
   if (response.ok && response.type === 'basic') {
-    await cache.put(url.pathname, response.clone())
+    try {
+      await rememberAsset(url.pathname, response.clone())
+    } catch {
+      // `clone()` failed or the write hit the quota: the network copy below is
+      // still valid, so the request must succeed.
+    }
   }
   return response
+}
+
+function isHtmlResponse(response) {
+  return /text\/html/i.test(response.headers.get('content-type') || '')
+}
+
+/** Plain, non-HTML failure for an asset that is neither cached nor reachable. */
+function assetUnavailable() {
+  return new Response('SpendWise is offline and this file is not cached.', {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+  })
+}
+
+function notFound() {
+  return new Response('Not found', {
+    status: 404,
+    statusText: 'Not Found',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+  })
+}
+
+/**
+ * Final guard for a static asset. Reaches this only when cache handling itself
+ * failed unexpectedly; the network answer (if any) must still reach the page.
+ */
+async function lastResortAsset(url) {
+  try {
+    const response = await fetch(url.href)
+    if (response.ok && url.pathname.startsWith('/assets/') && isHtmlResponse(response)) {
+      return notFound()
+    }
+    return response
+  } catch {
+    return assetUnavailable()
+  }
 }
