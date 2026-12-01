@@ -16,19 +16,28 @@ export function CategoryDonut({ data }: { data: CategoryBreakdownRow[] }) {
 
   const total = chartData.reduce((sum, row) => sum + row.value, 0)
 
-  // The centre must stay inside the donut hole on narrow cards, so phones get
-  // the compact amount and desktop keeps the full value.
+  // The centre must stay inside the donut hole. Large amounts overflow the
+  // (narrow) hole and get clipped, so we switch to the compact formatter and a
+  // smaller font when the full value is too long to fit.
+  const fullTotal = format(total)
+  const compactTotal = formatCompact(total)
+  const totalIsLong = fullTotal.length > 7
+
   const header = (
-    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
+    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2 text-center">
       <span className="text-[10px] uppercase tracking-wide text-ink-subtle sm:text-[11px]">
         Total spend
       </span>
       <span
-        className="mt-0.5 block max-w-full truncate text-sm font-semibold tabular-nums text-ink sm:text-lg"
-        title={format(total)}
+        className={
+          totalIsLong
+            ? 'mt-0.5 block max-w-full truncate text-xs font-semibold tabular-nums text-ink sm:text-sm'
+            : 'mt-0.5 block max-w-full truncate text-sm font-semibold tabular-nums text-ink sm:text-lg'
+        }
+        title={fullTotal}
       >
-        <span className="sm:hidden">{formatCompact(total)}</span>
-        <span className="hidden sm:inline">{format(total)}</span>
+        <span className="sm:hidden">{compactTotal}</span>
+        <span className="hidden sm:inline">{totalIsLong ? compactTotal : fullTotal}</span>
       </span>
     </div>
   )
@@ -48,7 +57,7 @@ export function CategoryDonut({ data }: { data: CategoryBreakdownRow[] }) {
               data={chartData}
               dataKey="value"
               nameKey="name"
-              innerRadius="62%"
+              innerRadius="70%"
               outerRadius="88%"
               paddingAngle={2}
               stroke="var(--surface)"
