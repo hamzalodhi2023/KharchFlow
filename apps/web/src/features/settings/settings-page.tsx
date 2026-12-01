@@ -18,8 +18,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Field, Input, Select } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Badge } from '@/components/ui/badge'
-import { PageLoading } from '@/components/common/loading-state'
-import { ErrorState } from '@/components/common/error-state'
 import { PageHeader } from '@/components/layout/page-header'
 import { useAuth } from '@/features/auth/auth-context'
 import { useProfileQuery, useUpdateProfile } from '@/features/auth/hooks'
@@ -50,7 +48,9 @@ export function SettingsPage() {
   const tab: TabKey = requestedTab === 'preferences' || requestedTab === 'security' ? requestedTab : 'profile'
 
   const { user } = useAuth()
-  const { data: profile, isLoading, isError, error, refetch } = useProfileQuery()
+  // The profile is cached on this device, so the shell never waits for Supabase
+  // and never blocks on a failed request. Only the profile form uses the row.
+  const { data: profile, isLoading, isError } = useProfileQuery()
   const updateProfile = useUpdateProfile()
   const navigate = useNavigate()
   const client = useQueryClient()
@@ -148,27 +148,22 @@ export function SettingsPage() {
     setSearchParams(params, { replace: true })
   }
 
-  if (isLoading) {
-    return (
-      <div className="space-y-5">
-        <PageHeader title={t('settings.title')} />
-        <PageLoading cards={2} rows={3} />
-      </div>
-    )
-  }
-
-  if (isError) {
-    return (
-      <div className="space-y-5">
-        <PageHeader title={t('settings.title')} />
-        <ErrorState error={error} title="Could not load your profile" onRetry={() => void refetch()} />
-      </div>
-    )
-  }
-
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" aria-busy={isLoading || undefined}>
       <PageHeader title={t('settings.title')} description={t('settings.description')} />
+
+      {isError ? (
+        <div
+          className="flex items-start gap-2 rounded-lg border border-caution/25 bg-caution-soft px-3 py-2 text-sm text-caution"
+          role="alert"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>
+            Your profile could not be refreshed. Preferences saved on this device still work, and
+            the form keeps the last copy from this device.
+          </p>
+        </div>
+      ) : null}
 
       <div className="flex gap-1 overflow-x-auto rounded-lg border border-line bg-surface p-1" role="tablist" aria-label={t('settings.title')}>
         {TABS.map((item) => (

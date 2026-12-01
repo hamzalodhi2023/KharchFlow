@@ -78,6 +78,21 @@ const SettingsPage = lazy(() =>
     (module) => ({ default: module.SettingsPage }),
   ),
 )
+const RecurringPage = lazy(() =>
+  loadRouteChunk('recurring', () => import('@/features/recurring/recurring-page')).then(
+    (module) => ({ default: module.RecurringPage }),
+  ),
+)
+const SavingsPage = lazy(() =>
+  loadRouteChunk('savings', () => import('@/features/savings/savings-page')).then(
+    (module) => ({ default: module.SavingsPage }),
+  ),
+)
+const BillsPage = lazy(() =>
+  loadRouteChunk('bills', () => import('@/features/bills/bills-page')).then((module) => ({
+    default: module.BillsPage,
+  })),
+)
 const NotificationsPage = lazy(() =>
   loadRouteChunk('notifications', () =>
     import('@/features/notifications/notifications-page'),
@@ -130,6 +145,9 @@ export const router = createBrowserRouter([
               { path: '/transactions', element: suspense(<TransactionsPage />) },
               { path: '/accounts', element: suspense(<AccountsPage />) },
               { path: '/budgets', element: suspense(<BudgetsPage />) },
+              { path: '/recurring', element: suspense(<RecurringPage />) },
+              { path: '/savings', element: suspense(<SavingsPage />) },
+              { path: '/bills', element: suspense(<BillsPage />) },
               { path: '/categories', element: suspense(<CategoriesPage />) },
               { path: '/analytics', element: suspense(<AnalyticsPage />) },
               { path: '/reports', element: suspense(<ReportsPage />) },

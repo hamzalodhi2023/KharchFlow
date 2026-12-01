@@ -15,6 +15,8 @@ import { describeError } from '@/lib/errors'
 import { todayIso } from '@/lib/dates'
 import { percentLabel, sumMoney, usedPercent } from '@/lib/money'
 import { useCurrency } from '@/hooks/use-currency'
+import { BudgetAlertList } from '@/features/alerts/budget-alert-list'
+import { useBudgetAlerts } from '@/features/alerts/use-budget-alerts'
 import { BudgetCard } from './components/budget-card'
 import { BudgetForm } from './components/budget-form'
 import { useBudgetProgress, useDeleteBudget } from './hooks'
@@ -24,6 +26,7 @@ export function BudgetsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: budgets, isLoading, isError, error, refetch } = useBudgetProgress()
   const deleteBudget = useDeleteBudget()
+  const alerts = useBudgetAlerts()
   const { format } = useCurrency()
 
   const [formOpen, setFormOpen] = useState(false)
@@ -112,6 +115,8 @@ export function BudgetsPage() {
                 : `${percentLabel(usedPercent(activeSpent, activeTotal))} of the planned total used`}
             </div>
           </Card>
+
+          <BudgetAlertList alerts={alerts} />
 
           {active.length > 0 ? (
             <section aria-labelledby="active-budgets">

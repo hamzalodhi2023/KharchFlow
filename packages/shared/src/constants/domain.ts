@@ -49,6 +49,55 @@ export const BUDGET_PERIOD_LABELS: Record<BudgetPeriod, string> = {
   custom: 'Custom range',
 }
 
+export const RECURRENCE_FREQUENCIES = ['daily', 'weekly', 'monthly', 'yearly'] as const
+export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number]
+
+export const RECURRENCE_FREQUENCY_LABELS: Record<RecurrenceFrequency, string> = {
+  daily: 'Daily',
+  weekly: 'Weekly',
+  monthly: 'Monthly',
+  yearly: 'Yearly',
+}
+
+export const RECURRING_STATUSES = ['active', 'paused', 'cancelled'] as const
+export type RecurringStatus = (typeof RECURRING_STATUSES)[number]
+
+export const RECURRING_STATUS_LABELS: Record<RecurringStatus, string> = {
+  active: 'Active',
+  paused: 'Paused',
+  cancelled: 'Cancelled',
+}
+
+export const GOAL_STATUSES = ['active', 'paused', 'completed', 'archived'] as const
+export type GoalStatus = (typeof GOAL_STATUSES)[number]
+
+export const GOAL_STATUS_LABELS: Record<GoalStatus, string> = {
+  active: 'Active',
+  paused: 'Paused',
+  completed: 'Completed',
+  archived: 'Archived',
+}
+
+export const CONTRIBUTION_KINDS = ['deposit', 'withdrawal'] as const
+export type ContributionKind = (typeof CONTRIBUTION_KINDS)[number]
+
+export const BILL_FREQUENCIES = ['once', 'weekly', 'monthly', 'yearly'] as const
+export type BillFrequency = (typeof BILL_FREQUENCIES)[number]
+
+export const BILL_FREQUENCY_LABELS: Record<BillFrequency, string> = {
+  once: 'One time',
+  weekly: 'Weekly',
+  monthly: 'Monthly',
+  yearly: 'Yearly',
+}
+
+export const BILL_STATUSES = ['unpaid', 'paid'] as const
+export type BillStatus = (typeof BILL_STATUSES)[number]
+
+/** Thresholds at which a budget alert is raised, in percent of the limit. */
+export const BUDGET_ALERT_THRESHOLDS = [50, 80, 100] as const
+export type BudgetAlertThreshold = (typeof BUDGET_ALERT_THRESHOLDS)[number]
+
 export interface CurrencyOption {
   code: string
   label: string

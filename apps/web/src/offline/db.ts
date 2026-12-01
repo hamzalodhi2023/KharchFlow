@@ -8,13 +8,39 @@
  *
  * Stores
  *   accounts / transactions / budgets / categories : server-shaped rows
+ *   profiles : the signed-in user's profile, so Settings renders offline
+ *   recurring_transactions / savings_goals / savings_contributions :
+ *   bills / bill_payments : the same server-shaped rows for the four
+ *   planning features, so every one of them can be created, edited and read
+ *   offline and then replayed through the same outbox
  *   outbox : ordered, persisted operations waiting for the network
  *   meta   : tombstones, last sync time, hydration marker
  */
 
-import type { Account, Budget, Category, Transaction } from '@spendwise/shared'
+import type {
+  Account,
+  Bill,
+  BillPayment,
+  Budget,
+  Category,
+  Profile,
+  RecurringTransaction,
+  SavingsContribution,
+  SavingsGoal,
+  Transaction,
+} from '@spendwise/shared'
 
-export type TableName = 'accounts' | 'transactions' | 'budgets' | 'categories'
+export type TableName =
+  | 'accounts'
+  | 'transactions'
+  | 'budgets'
+  | 'categories'
+  | 'profiles'
+  | 'recurring_transactions'
+  | 'savings_goals'
+  | 'savings_contributions'
+  | 'bills'
+  | 'bill_payments'
 export type OutboxTable = TableName | 'rpc'
 
 export interface OutboxOp {
@@ -40,11 +66,30 @@ export interface OfflineSnapshot {
   transactions: Transaction[]
   budgets: Budget[]
   categories: Category[]
+  recurringTransactions: RecurringTransaction[]
+  savingsGoals: SavingsGoal[]
+  savingsContributions: SavingsContribution[]
+  bills: Bill[]
+  billPayments: BillPayment[]
   tombstones: Tombstones
 }
 
-const DB_VERSION = 1
-const STORES = ['accounts', 'transactions', 'budgets', 'categories', 'outbox', 'meta'] as const
+/** v2 adds the planning stores and the cached profile; v1 data is kept. */
+const DB_VERSION = 2
+const STORES = [
+  'accounts',
+  'transactions',
+  'budgets',
+  'categories',
+  'profiles',
+  'recurring_transactions',
+  'savings_goals',
+  'savings_contributions',
+  'bills',
+  'bill_payments',
+  'outbox',
+  'meta',
+] as const
 
 const connections = new Map<string, Promise<IDBDatabase>>()
 
@@ -191,6 +236,12 @@ const EMPTY_TOMBSTONES: Tombstones = {
   transactions: {},
   budgets: {},
   categories: {},
+  profiles: {},
+  recurring_transactions: {},
+  savings_goals: {},
+  savings_contributions: {},
+  bills: {},
+  bill_payments: {},
 }
 
 export async function readTombstones(userId: string): Promise<Tombstones> {
@@ -213,14 +264,50 @@ export async function clearTombstone(userId: string, table: TableName, id: strin
 }
 
 export async function readSnapshot(userId: string): Promise<OfflineSnapshot> {
-  const [accounts, transactions, budgets, categories, tombstones] = await Promise.all([
+  const [
+    accounts,
+    transactions,
+    budgets,
+    categories,
+    recurringTransactions,
+    savingsGoals,
+    savingsContributions,
+    bills,
+    billPayments,
+    tombstones,
+  ] = await Promise.all([
     getAll<Account>(userId, 'accounts'),
     getAll<Transaction>(userId, 'transactions'),
     getAll<Budget>(userId, 'budgets'),
     getAll<Category>(userId, 'categories'),
+    getAll<RecurringTransaction>(userId, 'recurring_transactions'),
+    getAll<SavingsGoal>(userId, 'savings_goals'),
+    getAll<SavingsContribution>(userId, 'savings_contributions'),
+    getAll<Bill>(userId, 'bills'),
+    getAll<BillPayment>(userId, 'bill_payments'),
     readTombstones(userId),
   ])
-  return { accounts, transactions, budgets, categories, tombstones }
+  return {
+    accounts,
+    transactions,
+    budgets,
+    categories,
+    recurringTransactions,
+    savingsGoals,
+    savingsContributions,
+    bills,
+    billPayments,
+    tombstones,
+  }
+}
+
+/** The cached profile is kept in the meta store so Settings never needs the network. */
+export async function readCachedProfile(userId: string): Promise<Profile | null> {
+  return readMeta<Profile>(userId, 'profile')
+}
+
+export async function writeCachedProfile(userId: string, profile: Profile): Promise<void> {
+  await writeMeta(userId, 'profile', profile)
 }
 
 export async function addOutboxOp(userId: string, op: Omit<OutboxOp, 'seq'>): Promise<void> {

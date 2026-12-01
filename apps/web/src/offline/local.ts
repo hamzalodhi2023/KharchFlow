@@ -7,6 +7,8 @@
 import type {
   Account,
   AccountBalance,
+  Bill,
+  BillPayment,
   Budget,
   BudgetProgress,
   BudgetUtilizationRow,
@@ -15,12 +17,15 @@ import type {
   CategoryType,
   FinancialSummary,
   MonthlyTrendRow,
+  RecurringTransaction,
+  SavingsContribution,
+  SavingsGoal,
   Transaction,
   TransactionFilterInput,
   TransactionWithRelations,
 } from '@spendwise/shared'
 import { TRANSACTIONS_PAGE_SIZE } from '@spendwise/shared'
-import { readSnapshot } from './db'
+import { getAll, readSnapshot } from './db'
 import {
   deriveAccountBalances,
   deriveBudgetProgress,
@@ -177,6 +182,43 @@ export async function localCategoryBreakdown(
 export async function localMonthlyTrends(userId: string, months = 6): Promise<MonthlyTrendRow[]> {
   const snapshot = await readSnapshot(userId)
   return deriveMonthlyTrends(snapshot.transactions, months)
+}
+
+/** Scheduled transactions, newest start date first. */
+export async function localRecurringTransactions(
+  userId: string,
+): Promise<RecurringTransaction[]> {
+  const rows = await getAll<RecurringTransaction>(userId, 'recurring_transactions')
+  return rows.sort(
+    (left, right) =>
+      Number(right.status === 'active') - Number(left.status === 'active') ||
+      left.next_occurrence_date.localeCompare(right.next_occurrence_date) ||
+      left.title.localeCompare(right.title),
+  )
+}
+
+export async function localSavingsGoals(userId: string): Promise<SavingsGoal[]> {
+  const rows = await getAll<SavingsGoal>(userId, 'savings_goals')
+  return rows.sort(
+    (left, right) =>
+      Number(right.status === 'active') - Number(left.status === 'active') ||
+      left.name.localeCompare(right.name),
+  )
+}
+
+export async function localSavingsContributions(
+  userId: string,
+): Promise<SavingsContribution[]> {
+  return getAll<SavingsContribution>(userId, 'savings_contributions')
+}
+
+export async function localBills(userId: string): Promise<Bill[]> {
+  const rows = await getAll<Bill>(userId, 'bills')
+  return rows.sort((left, right) => left.due_date.localeCompare(right.due_date))
+}
+
+export async function localBillPayments(userId: string): Promise<BillPayment[]> {
+  return getAll<BillPayment>(userId, 'bill_payments')
 }
 
 export async function localBudgetUtilization(

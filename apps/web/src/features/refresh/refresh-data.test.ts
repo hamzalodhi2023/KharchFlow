@@ -23,7 +23,23 @@ function snapshot(transactions: OfflineSnapshot['transactions'] = []): OfflineSn
     transactions,
     budgets: [],
     categories: [],
-    tombstones: { accounts: {}, transactions: {}, budgets: {}, categories: {} },
+    recurringTransactions: [],
+    savingsGoals: [],
+    savingsContributions: [],
+    bills: [],
+    billPayments: [],
+    tombstones: {
+      accounts: {},
+      transactions: {},
+      budgets: {},
+      categories: {},
+      profiles: {},
+      recurring_transactions: {},
+      savings_goals: {},
+      savings_contributions: {},
+      bills: {},
+      bill_payments: {},
+    },
   }
 }
 

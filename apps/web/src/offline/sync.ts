@@ -14,7 +14,17 @@
  *   - expired sessions stop the queue and ask the user to sign in again
  */
 
-import type { Account, Budget, Category, Transaction } from '@spendwise/shared'
+import type {
+  Account,
+  Bill,
+  BillPayment,
+  Budget,
+  Category,
+  RecurringTransaction,
+  SavingsContribution,
+  SavingsGoal,
+  Transaction,
+} from '@spendwise/shared'
 import { supabase } from '@/lib/supabase'
 import {
   clearTombstone,
@@ -130,6 +140,22 @@ export async function flushOutbox(userId: string): Promise<void> {
   }
 }
 
+/** A table whose migration has not been applied yet must not break a full sync. */
+const MISSING_TABLE_CODES = new Set(['42P01', 'PGRST205'])
+
+async function fetchAllPagesOptional<T>(table: TableName): Promise<T[]> {
+  try {
+    return await fetchAllPages<T>(table)
+  } catch (error) {
+    const value = error as { code?: string; message?: string } | null
+    if (value?.code && MISSING_TABLE_CODES.has(value.code)) return []
+    if (/relation .* does not exist|could not find the table/i.test(value?.message ?? '')) {
+      return []
+    }
+    throw error
+  }
+}
+
 async function fetchAllPages<T>(table: TableName, select = '*'): Promise<T[]> {
   const rows: T[] = []
   for (let offset = 0; offset < 50_000; offset += PAGE_SIZE) {
@@ -151,11 +177,29 @@ async function fetchAllPages<T>(table: TableName, select = '*'): Promise<T[]> {
  * queued locally or were deleted locally but not yet confirmed.
  */
 export async function pullAll(userId: string): Promise<void> {
-  const [accounts, categories, transactions, budgets, tombstones, outbox] = await Promise.all([
+  const [
+    accounts,
+    categories,
+    transactions,
+    budgets,
+    recurring,
+    goals,
+    contributions,
+    bills,
+    payments,
+    tombstones,
+    outbox,
+  ] = await Promise.all([
     fetchAllPages<Account>('accounts'),
     fetchAllPages<Category>('categories'),
     fetchAllPages<Transaction>('transactions'),
     fetchAllPages<Budget>('budgets'),
+    // Optional: an environment without migration 011 still syncs its core data.
+    fetchAllPagesOptional<RecurringTransaction>('recurring_transactions'),
+    fetchAllPagesOptional<SavingsGoal>('savings_goals'),
+    fetchAllPagesOptional<SavingsContribution>('savings_contributions'),
+    fetchAllPagesOptional<Bill>('bills'),
+    fetchAllPagesOptional<BillPayment>('bill_payments'),
     readTombstones(userId),
     listOutbox(userId),
   ])
@@ -169,6 +213,11 @@ export async function pullAll(userId: string): Promise<void> {
   await putRows(userId, 'categories', keep('categories', categories))
   await putRows(userId, 'transactions', keep('transactions', transactions))
   await putRows(userId, 'budgets', keep('budgets', budgets))
+  await putRows(userId, 'recurring_transactions', keep('recurring_transactions', recurring))
+  await putRows(userId, 'savings_goals', keep('savings_goals', goals))
+  await putRows(userId, 'savings_contributions', keep('savings_contributions', contributions))
+  await putRows(userId, 'bills', keep('bills', bills))
+  await putRows(userId, 'bill_payments', keep('bill_payments', payments))
 }
 
 async function runSync(userId: string): Promise<void> {

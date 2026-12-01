@@ -9,9 +9,15 @@
 
 import type {
   AccountType,
+  BillFrequency,
+  BillStatus,
   BudgetPeriod,
   CategoryType,
+  ContributionKind,
+  GoalStatus,
   PaymentMethod,
+  RecurrenceFrequency,
+  RecurringStatus,
   TransactionType,
 } from '../constants/domain'
 
@@ -176,6 +182,120 @@ export interface PaginatedResult<T> {
   total: number
   page: number
   pageSize: number
+}
+
+/**
+ * A schedule that creates one transaction per occurrence. `next_occurrence_date`
+ * is the next date that has not been materialised yet; it is advanced locally
+ * and then synced, so a schedule never depends on a timer being awake.
+ */
+export interface RecurringTransaction {
+  id: string
+  user_id: string
+  title: string
+  description: string | null
+  amount: number
+  type: 'income' | 'expense'
+  account_id: string
+  category_id: string
+  payment_method: PaymentMethod | null
+  frequency: RecurrenceFrequency
+  start_date: string
+  end_date: string | null
+  next_occurrence_date: string
+  last_run_on: string | null
+  status: RecurringStatus
+  created_at: string
+  updated_at: string
+}
+
+/** A goal target. Progress is derived from contributions, never stored. */
+export interface SavingsGoal {
+  id: string
+  user_id: string
+  name: string
+  description: string | null
+  target_amount: number
+  currency: string
+  target_date: string | null
+  status: GoalStatus
+  created_at: string
+  updated_at: string
+}
+
+/** Money moved into (or out of) one goal. Never an income/expense transaction. */
+export interface SavingsContribution {
+  id: string
+  user_id: string
+  goal_id: string
+  amount: number
+  kind: ContributionKind
+  contribution_date: string
+  note: string | null
+  /** Reused across retries so a replay cannot add the same money twice. */
+  idempotency_key: string
+  created_at: string
+  updated_at: string
+}
+
+export interface Bill {
+  id: string
+  user_id: string
+  name: string
+  category_id: string | null
+  amount: number | null
+  currency: string
+  due_date: string
+  frequency: BillFrequency
+  reminder_days_before: number
+  status: BillStatus
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** One row per bill + due date. The unique key is what stops double payment. */
+export interface BillPayment {
+  id: string
+  user_id: string
+  bill_id: string
+  due_date: string
+  amount: number | null
+  paid_on: string
+  idempotency_key: string
+  created_at: string
+}
+
+/** Derived, never stored: a budget that crossed a threshold in its period. */
+export interface BudgetAlert {
+  key: string
+  budget_id: string
+  budget_name: string
+  category_name: string | null
+  threshold: number
+  spent: number
+  amount: number
+  remaining: number
+  usage_percentage: number
+  period_start: string
+  period_end: string
+}
+
+export interface SavingsGoalProgress extends SavingsGoal {
+  saved_amount: number
+  remaining_amount: number
+  progress_percentage: number
+  contribution_count: number
+  is_complete: boolean
+  is_overdue: boolean
+}
+
+export interface BillWithStatus extends Bill {
+  status_label: 'paid' | 'unpaid' | 'overdue'
+  is_overdue: boolean
+  days_until_due: number
+  last_paid_on: string | null
+  payments: BillPayment[]
 }
 
 export type TransactionWithRelations = Transaction & {

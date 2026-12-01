@@ -5,8 +5,11 @@ import {
   FileText,
   LayoutDashboard,
   PiggyBank,
+  ReceiptText,
+  Repeat,
   Settings,
   Tags,
+  Target,
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
@@ -37,6 +40,9 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: '/transactions', labelKey: 'nav.transactions', icon: ArrowLeftRight },
       { to: '/accounts', labelKey: 'nav.accounts', icon: Wallet },
       { to: '/budgets', labelKey: 'nav.budgets', icon: PiggyBank },
+      { to: '/recurring', labelKey: 'nav.recurring', icon: Repeat },
+      { to: '/savings', labelKey: 'nav.savings', icon: Target },
+      { to: '/bills', labelKey: 'nav.bills', icon: ReceiptText },
     ],
   },
   {

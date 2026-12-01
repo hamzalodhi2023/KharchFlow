@@ -1,9 +1,26 @@
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "accounts": {
                   Row: {
@@ -19,6 +36,58 @@ export type Database = {
                   Relationships: [
                     {
       foreignKeyName: "accounts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bill_payments": {
+                  Row: {
+                    "amount": number | null,"bill_id": string,"created_at": string,"due_date": string,"id": string,"idempotency_key": string,"paid_on": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: number | null,"bill_id": string,"created_at"?: string,"due_date": string,"id"?: string,"idempotency_key": string,"paid_on"?: string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number | null,"bill_id"?: string,"created_at"?: string,"due_date"?: string,"id"?: string,"idempotency_key"?: string,"paid_on"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bill_payments_bill_id_fkey"
+      columns: ["bill_id"]
+isOneToOne: false
+      referencedRelation: "bills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bill_payments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bills": {
+                  Row: {
+                    "amount": number | null,"category_id": string | null,"created_at": string,"currency": string,"due_date": string,"frequency": Database["public"]['Enums']["bill_frequency"],"id": string,"name": string,"notes": string | null,"reminder_days_before": number,"status": Database["public"]['Enums']["bill_status"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: number | null,"category_id"?: string | null,"created_at"?: string,"currency"?: string,"due_date": string,"frequency"?: Database["public"]['Enums']["bill_frequency"],"id"?: string,"name": string,"notes"?: string | null,"reminder_days_before"?: number,"status"?: Database["public"]['Enums']["bill_status"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number | null,"category_id"?: string | null,"created_at"?: string,"currency"?: string,"due_date"?: string,"frequency"?: Database["public"]['Enums']["bill_frequency"],"id"?: string,"name"?: string,"notes"?: string | null,"reminder_days_before"?: number,"status"?: Database["public"]['Enums']["bill_status"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bills_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bills_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -84,6 +153,90 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"recurring_transactions": {
+                  Row: {
+                    "account_id": string,"amount": number,"category_id": string,"created_at": string,"description": string | null,"end_date": string | null,"frequency": Database["public"]['Enums']["recurrence_frequency"],"id": string,"last_run_on": string | null,"next_occurrence_date": string,"payment_method": Database["public"]['Enums']["payment_method"] | null,"start_date": string,"status": Database["public"]['Enums']["recurring_status"],"title": string,"type": Database["public"]['Enums']["transaction_type"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"amount": number,"category_id": string,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"frequency": Database["public"]['Enums']["recurrence_frequency"],"id"?: string,"last_run_on"?: string | null,"next_occurrence_date": string,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"start_date": string,"status"?: Database["public"]['Enums']["recurring_status"],"title": string,"type": Database["public"]['Enums']["transaction_type"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "account_id"?: string,"amount"?: number,"category_id"?: string,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"frequency"?: Database["public"]['Enums']["recurrence_frequency"],"id"?: string,"last_run_on"?: string | null,"next_occurrence_date"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"start_date"?: string,"status"?: Database["public"]['Enums']["recurring_status"],"title"?: string,"type"?: Database["public"]['Enums']["transaction_type"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recurring_transactions_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account_balances"
+      referencedColumns: ["account_id"]
+    },{
+      foreignKeyName: "recurring_transactions_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recurring_transactions_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recurring_transactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"savings_contributions": {
+                  Row: {
+                    "amount": number,"contribution_date": string,"created_at": string,"goal_id": string,"id": string,"idempotency_key": string,"kind": Database["public"]['Enums']["contribution_kind"],"note": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"contribution_date": string,"created_at"?: string,"goal_id": string,"id"?: string,"idempotency_key": string,"kind": Database["public"]['Enums']["contribution_kind"],"note"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"contribution_date"?: string,"created_at"?: string,"goal_id"?: string,"id"?: string,"idempotency_key"?: string,"kind"?: Database["public"]['Enums']["contribution_kind"],"note"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "savings_contributions_goal_id_fkey"
+      columns: ["goal_id"]
+isOneToOne: false
+      referencedRelation: "savings_goals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "savings_contributions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"savings_goals": {
+                  Row: {
+                    "created_at": string,"currency": string,"description": string | null,"id": string,"name": string,"status": Database["public"]['Enums']["goal_status"],"target_amount": number,"target_date": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"currency"?: string,"description"?: string | null,"id"?: string,"name": string,"status"?: Database["public"]['Enums']["goal_status"],"target_amount": number,"target_date"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"currency"?: string,"description"?: string | null,"id"?: string,"name"?: string,"status"?: Database["public"]['Enums']["goal_status"],"target_amount"?: number,"target_date"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "savings_goals_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"transactions": {
                   Row: {
@@ -247,7 +400,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "account_type": "cash"|"bank"|"digital_wallet","budget_period": "monthly"|"custom","category_type": "income"|"expense","payment_method": "cash"|"card"|"bank_transfer"|"mobile_wallet"|"other","transaction_type": "income"|"expense"|"transfer"
+            "account_type": "cash"|"bank"|"digital_wallet","bill_frequency": "once"|"weekly"|"monthly"|"yearly","bill_status": "unpaid"|"paid","budget_period": "monthly"|"custom","category_type": "income"|"expense","contribution_kind": "deposit"|"withdrawal","goal_status": "active"|"paused"|"completed"|"archived","payment_method": "cash"|"card"|"bank_transfer"|"mobile_wallet"|"other","recurrence_frequency": "daily"|"weekly"|"monthly"|"yearly","recurring_status": "active"|"paused"|"cancelled","transaction_type": "income"|"expense"|"transfer"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -361,9 +514,13 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
           Enums: {
-            "account_type": ["cash", "bank", "digital_wallet"],"budget_period": ["monthly", "custom"],"category_type": ["income", "expense"],"payment_method": ["cash", "card", "bank_transfer", "mobile_wallet", "other"],"transaction_type": ["income", "expense", "transfer"]
+            
+          }
+        },"public": {
+          Enums: {
+            "account_type": ["cash", "bank", "digital_wallet"],"bill_frequency": ["once", "weekly", "monthly", "yearly"],"bill_status": ["unpaid", "paid"],"budget_period": ["monthly", "custom"],"category_type": ["income", "expense"],"contribution_kind": ["deposit", "withdrawal"],"goal_status": ["active", "paused", "completed", "archived"],"payment_method": ["cash", "card", "bank_transfer", "mobile_wallet", "other"],"recurrence_frequency": ["daily", "weekly", "monthly", "yearly"],"recurring_status": ["active", "paused", "cancelled"],"transaction_type": ["income", "expense", "transfer"]
           }
         }
 } as const
