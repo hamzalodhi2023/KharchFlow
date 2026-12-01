@@ -124,6 +124,7 @@ export const ru: Partial<Record<MessageKey, string>> = {
   "nav.recurring": "Регулярные",
   "nav.savings": "Накопления",
   "nav.bills": "Счета",
+  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "Работает офлайн — изменения синхронизируются при подключении.",
   "planning.upcoming": "Предстоящие",
   "planning.overdue": "Просроченные",

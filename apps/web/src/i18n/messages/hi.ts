@@ -124,6 +124,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "nav.recurring": "आवर्ती",
   "nav.savings": "बचत",
   "nav.bills": "बिल",
+  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "ऑफ़लाइन काम करता है — दोबारा कनेक्ट होने पर बदलाव सिंक होंगे।",
   "planning.upcoming": "आगामी",
   "planning.overdue": "बकाया",

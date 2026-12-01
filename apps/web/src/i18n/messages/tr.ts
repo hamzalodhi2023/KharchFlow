@@ -124,6 +124,7 @@ export const tr: Partial<Record<MessageKey, string>> = {
   "nav.recurring": "Yinelenen",
   "nav.savings": "Birikim",
   "nav.bills": "Faturalar",
+  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "Çevrimdışı çalışır — değişiklikler bağlanınca eşitlenir.",
   "planning.upcoming": "Yaklaşan",
   "planning.overdue": "Gecikmiş",

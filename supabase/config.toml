@@ -83,3 +83,6 @@ enabled = false
 
 [functions.export-report]
 verify_jwt = true
+
+[functions.ai-agent]
+verify_jwt = true

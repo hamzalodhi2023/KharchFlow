@@ -124,6 +124,7 @@ export const es: Partial<Record<MessageKey, string>> = {
   "nav.recurring": "Recurrentes",
   "nav.savings": "Ahorros",
   "nav.bills": "Facturas",
+  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "Funciona sin conexión: los cambios se sincronizan al reconectar.",
   "planning.upcoming": "Próximos",
   "planning.overdue": "Vencidos",

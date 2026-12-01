@@ -124,6 +124,7 @@ export const fa: Partial<Record<MessageKey, string>> = {
   "nav.recurring": "تکراری",
   "nav.savings": "پس‌انداز",
   "nav.bills": "قبض‌ها",
+  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "آفلاین کار می‌کند — تغییرات پس از اتصال همگام می‌شوند.",
   "planning.upcoming": "پیش‌رو",
   "planning.overdue": "سررسید گذشته",

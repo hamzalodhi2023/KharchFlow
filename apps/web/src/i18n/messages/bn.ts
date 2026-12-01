@@ -124,6 +124,7 @@ export const bn: Partial<Record<MessageKey, string>> = {
   "nav.recurring": "পুনরাবৃত্তি",
   "nav.savings": "সঞ্চয়",
   "nav.bills": "বিল",
+  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "অফলাইনে কাজ করে — পুনরায় সংযোগে পরিবর্তন সিঙ্ক হবে।",
   "planning.upcoming": "আসন্ন",
   "planning.overdue": "মেয়াদোত্তীর্ণ",

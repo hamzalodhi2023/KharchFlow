@@ -126,6 +126,7 @@ export const en = {
   "nav.recurring": "Recurring",
   "nav.savings": "Savings",
   "nav.bills": "Bills",
+  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "Works offline — changes sync when you reconnect.",
   "planning.upcoming": "Upcoming",
   "planning.overdue": "Overdue",

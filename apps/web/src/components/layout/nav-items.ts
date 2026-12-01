@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   BarChart3,
   Bell,
+  Bot,
   FileText,
   LayoutDashboard,
   PiggyBank,
@@ -52,6 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: '/reports', labelKey: 'nav.reports', icon: FileText },
       { to: '/notifications', labelKey: 'nav.notifications', icon: Bell },
       { to: '/settings', labelKey: 'nav.settings', icon: Settings },
+      { to: '/ai', labelKey: 'nav.aiAssistant', icon: Bot },
     ],
   },
 ]
