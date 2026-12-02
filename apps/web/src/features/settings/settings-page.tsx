@@ -188,7 +188,7 @@ export function SettingsPage() {
 
       {tab === 'profile' ? (
         <Card id="panel-profile" role="tabpanel" aria-labelledby="tab-profile">
-          <CardHeader title={t('settings.profile')} description="This is the name shown across SpendWise." />
+          <CardHeader title={t('settings.profile')} description="This is the name shown across KharchFlow." />
           <CardContent>
             <form onSubmit={submitProfile} className="space-y-4" noValidate>
               {profileError ? (
@@ -213,7 +213,7 @@ export function SettingsPage() {
                   />
                 </Field>
 
-                <Field label="Email" htmlFor="settings-email" hint="Email changes are handled by Supabase Auth.">
+                <Field label="Email" htmlFor="settings-email" hint="Email changes are handled through secure authentication.">
                   <Input id="settings-email" value={profile?.email ?? user?.email ?? ''} readOnly disabled />
                 </Field>
               </div>
@@ -222,7 +222,7 @@ export function SettingsPage() {
                 <Badge tone="neutral">
                   Member since {profile ? formatDate(profile.created_at.slice(0, 10)) : '—'}
                 </Badge>
-                <span>Email confirmation is managed by Supabase.</span>
+                <span>Email confirmation is managed securely.</span>
               </div>
 
               <Button type="submit" isLoading={updateProfile.isPending}>
@@ -303,7 +303,7 @@ export function SettingsPage() {
                 </div>
 
                 <p className="text-xs text-ink-subtle">
-                  Amounts are displayed in this currency exactly as stored — SpendWise does no currency
+                  Amounts are displayed in this currency exactly as stored — KharchFlow does no currency
                   conversion.
                 </p>
 
@@ -383,7 +383,7 @@ export function SettingsPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Session" description="Sign out of SpendWise on this device." />
+            <CardHeader title="Session" description="Sign out of KharchFlow on this device." />
             <CardContent>
               <Button variant="outline" onClick={handleSignOut} leftIcon={<LogOut className="size-4" />}>
                 Sign out

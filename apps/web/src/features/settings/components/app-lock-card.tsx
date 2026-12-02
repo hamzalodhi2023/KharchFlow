@@ -68,7 +68,7 @@ function EnableDialog({
       updateAppLockSettings({ autoLockMinutes, lockOnBackground })
       if (useBiometric) {
         try {
-          const credentialId = await enrollPlatformBiometric('SpendWise user')
+          const credentialId = await enrollPlatformBiometric('KharchFlow user')
           setBiometricCredential(credentialId)
           toast.success('App Lock is on, with device biometrics.')
         } catch (biometricError) {
@@ -162,7 +162,7 @@ function EnableDialog({
             checked={lockOnBackground}
             onCheckedChange={setLockOnBackground}
             label="Lock when I switch away"
-            description="Locks as soon as SpendWise goes to the background or the screen is left."
+            description="Locks as soon as KharchFlow goes to the background or the screen is left."
           />
         </div>
 
@@ -343,7 +343,7 @@ export function AppLockCard() {
   const enableBiometric = async () => {
     setIsEnrolling(true)
     try {
-      const credentialId = await enrollPlatformBiometric(user?.email ?? 'SpendWise user')
+      const credentialId = await enrollPlatformBiometric(user?.email ?? 'KharchFlow user')
       setBiometricCredential(credentialId)
       toast.success('Device biometrics enabled')
     } catch (error) {
@@ -443,7 +443,7 @@ export function AppLockCard() {
                 ) : null}
               </div>
               <p className="mt-2 text-[11px] text-ink-subtle">
-                Biometric data never leaves your device's secure authenticator. SpendWise stores
+                Biometric data never leaves your device's secure authenticator. KharchFlow stores
                 only the credential identifier and verifies the result with WebAuthn.
               </p>
             </div>
@@ -474,7 +474,7 @@ export function AppLockCard() {
             <div className="flex items-start gap-2 rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-ink-subtle">
               <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               <p>
-                App Lock is a privacy screen for this device. It does not replace your Supabase
+                App Lock is a privacy screen for this device. It does not replace your
                 sign-in: data access is still enforced by authentication and row-level security on
                 the server.
               </p>

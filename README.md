@@ -1,4 +1,4 @@
-# SpendWise
+# KharchFlow
 
 A multi-user expense tracker built as a production-minded full-stack portfolio
 project. Both phases are implemented: the Supabase backend is applied to the live
@@ -72,7 +72,7 @@ No Express, Prisma, Neon, MongoDB or second database.
 ## Repository structure
 
 ```
-SpendWise/
+KharchFlow/
 ├── apps/web/                     # React client
 │   ├── .env.example
 │   └── src/
@@ -389,7 +389,7 @@ Public routes: `/` (landing), `/sign-in`, `/sign-up`, `/forgot-password`,
   recalculates every balance, budget and report.
 - **Install app (PWA)** — Settings → Preferences. A web app manifest, 192/512
   icons (plus a maskable icon and an iOS touch icon) and a service worker make
-  SpendWise installable on Android, iOS/iPadOS, Windows, Linux and macOS. The
+  KharchFlow installable on Android, iOS/iPadOS, Windows, Linux and macOS. The
   card calls the captured `beforeinstallprompt` event when the browser offers one
   and otherwise shows that browser's own steps (Share → Add to Home Screen,
   File → Add to Dock, menu → Install this site as an app). `appinstalled` and

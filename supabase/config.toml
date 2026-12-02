@@ -1,4 +1,4 @@
-# Supabase CLI configuration for SpendWise.
+# Supabase CLI configuration for KharchFlow.
 # `project_id` is a local label only; the linked remote project is stored in
 # supabase/.temp/project-ref after `npx supabase link --project-ref <ref>`.
 

@@ -1,4 +1,4 @@
-# SpendWise — Security Model
+# KharchFlow — Security Model
 
 ## 1. Principles
 
@@ -131,7 +131,7 @@ only to the auth service — never to PostgREST, and never into the RPC. On top 
 that, the dialog stays locked until the user has also typed `DELETE`.
 
 Supabase Auth only deletes users with the `service_role` key, which must never
-reach the browser. SpendWise therefore does the deletion inside Postgres:
+reach the browser. KharchFlow therefore does the deletion inside Postgres:
 `public.delete_own_account()` is `SECURITY DEFINER` with
 `set search_path = ''`, takes no arguments and derives the target from
 `auth.uid()`, so a caller can only delete their own account. `EXECUTE` is

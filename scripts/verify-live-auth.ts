@@ -1,5 +1,5 @@
 /**
- * SpendWise - live end-to-end verification through the public Supabase APIs.
+ * KharchFlow - live end-to-end verification through the public Supabase APIs.
  *
  * Unlike scripts/verify-database.ts (which talks to Postgres directly and
  * simulates JWT claims inside a rolled-back transaction), this script exercises
@@ -838,7 +838,7 @@ async function main(): Promise<void> {
 
   const failed = results.filter((result) => !result.ok)
   console.log(`\n${'='.repeat(64)}`)
-  console.log(`SpendWise live API verification: ${results.length - failed.length}/${results.length} checks passed`)
+  console.log(`KharchFlow live API verification: ${results.length - failed.length}/${results.length} checks passed`)
   if (failed.length > 0) {
     console.log('\nFailed checks:')
     for (const failure of failed) console.log(`  - ${failure.name}: ${failure.detail}`)

@@ -200,7 +200,7 @@ export async function loadRouteChunk<T>(
       throw new RouteChunkError(
         route,
         'offline',
-        'This part of SpendWise is not stored on this device and you are offline.',
+        'This part of KharchFlow is not stored on this device and you are offline.',
       )
     }
 
@@ -209,7 +209,7 @@ export async function loadRouteChunk<T>(
       throw new RouteChunkError(
         route,
         'unreachable',
-        'SpendWise could not reach the server to load this page.',
+        'KharchFlow could not reach the server to load this page.',
       )
     }
 
@@ -217,7 +217,7 @@ export async function loadRouteChunk<T>(
       throw new RouteChunkError(
         route,
         'unavailable',
-        'This page file is missing from the version SpendWise is serving.',
+        'This page file is missing from the version KharchFlow is serving.',
       )
     }
 
@@ -225,7 +225,7 @@ export async function loadRouteChunk<T>(
       throw new RouteChunkError(
         route,
         'stale',
-        'A newer version of SpendWise is available; this tab is still running the previous one.',
+        'A newer version of KharchFlow is available; this tab is still running the previous one.',
       )
     }
 

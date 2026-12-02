@@ -1,6 +1,6 @@
-# SpendWise — API Documentation
+# KharchFlow — API Documentation
 
-SpendWise has no custom HTTP API server. The client talks to Supabase directly:
+KharchFlow has no custom HTTP API server. The client talks to Supabase directly:
 PostgREST for tables/views, Postgres functions for analytics and transfers, and
 one Edge Function for CSV export. All calls are made with the publishable key and
 the signed-in user's access token.

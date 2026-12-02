@@ -44,16 +44,16 @@ const MANUAL_INSTRUCTIONS: Record<Exclude<InstallPlatform, 'unsupported'>, Insta
   ios: {
     title: 'Add to Home Screen on iPhone or iPad',
     steps: [
-      'Open SpendWise in Safari.',
+      'Open KharchFlow in Safari.',
       'Tap the Share button in the toolbar.',
       'Scroll down and choose Add to Home Screen.',
-      'Tap Add — SpendWise appears on your Home Screen like any other app.',
+      'Tap Add — KharchFlow appears on your Home Screen like any other app.',
     ],
   },
   'chromium-android': {
     title: 'Install on Android',
     steps: [
-      'Open SpendWise in Chrome.',
+      'Open KharchFlow in Chrome.',
       'Tap the ⋮ menu in the top-right corner.',
       'Choose Add to Home screen (or Install app).',
       'Confirm with Install.',
@@ -63,14 +63,14 @@ const MANUAL_INSTRUCTIONS: Record<Exclude<InstallPlatform, 'unsupported'>, Insta
     title: 'Install on Windows, Linux, macOS or ChromeOS',
     steps: [
       'Look for the install icon in the address bar.',
-      'If it is hidden, open the browser menu (⋮) and choose Install SpendWise, or Apps → Install this site as an app.',
-      'Confirm with Install — SpendWise opens in its own window.',
+      'If it is hidden, open the browser menu (⋮) and choose Install KharchFlow, or Apps → Install this site as an app.',
+      'Confirm with Install — KharchFlow opens in its own window.',
     ],
   },
   'safari-macos': {
     title: 'Add to Dock on macOS',
     steps: [
-      'Open SpendWise in Safari 17 or later.',
+      'Open KharchFlow in Safari 17 or later.',
       'Choose File → Add to Dock.',
       'Confirm with Add.',
     ],
@@ -78,7 +78,7 @@ const MANUAL_INSTRUCTIONS: Record<Exclude<InstallPlatform, 'unsupported'>, Insta
   'firefox-android': {
     title: 'Add to Home screen on Android',
     steps: [
-      'Open SpendWise in Firefox for Android.',
+      'Open KharchFlow in Firefox for Android.',
       'Open the ⋮ menu and choose Add to Home screen.',
       'Confirm with Add.',
     ],

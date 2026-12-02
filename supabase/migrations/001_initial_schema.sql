@@ -1,6 +1,6 @@
 -- =============================================================================
 -- 001_initial_schema.sql
--- SpendWise core schema.
+-- KharchFlow core schema.
 --
 -- Conventions
 --   * Money is NUMERIC(14, 2) - never FLOAT/REAL.

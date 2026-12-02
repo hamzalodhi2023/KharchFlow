@@ -60,7 +60,7 @@ begin
   v_full_name := coalesce(
     nullif(btrim(new.raw_user_meta_data ->> 'full_name'), ''),
     nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
-    'SpendWise User'
+    'KharchFlow User'
   );
 
   insert into public.profiles (id, full_name, email)

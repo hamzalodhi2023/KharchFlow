@@ -1,4 +1,4 @@
-# SpendWise — Database Schema
+# KharchFlow — Database Schema
 
 Source of truth: `supabase/migrations/*.sql`. This document describes the
 resulting structure.

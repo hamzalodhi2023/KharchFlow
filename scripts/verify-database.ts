@@ -1,5 +1,5 @@
 /**
- * SpendWise - remote database verification.
+ * KharchFlow - remote database verification.
  *
  * Runs against the EXISTING Supabase project through a direct Postgres
  * connection. Every check happens inside a single transaction that is always
@@ -796,7 +796,7 @@ async function main(): Promise<void> {
 
   const failed = results.filter((result) => !result.ok)
   console.log('\n' + '='.repeat(64))
-  console.log(`SpendWise verification: ${results.length - failed.length}/${results.length} checks passed`)
+  console.log(`KharchFlow verification: ${results.length - failed.length}/${results.length} checks passed`)
   if (failed.length > 0) {
     console.log('\nFailed checks:')
     for (const failure of failed) {

@@ -116,7 +116,7 @@ export function ThemePicker() {
       <p className="text-xs text-ink-subtle" role="status">
         {followingSystem
           ? `Following your device appearance — currently ${resolved}.`
-          : 'Saved on this device and restored every time you open SpendWise.'}
+          : 'Saved on this device and restored every time you open KharchFlow.'}
       </p>
     </div>
   )

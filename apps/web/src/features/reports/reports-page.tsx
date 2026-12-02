@@ -136,7 +136,7 @@ export function ReportsPage() {
 
         {!isExportFunctionConfigured() ? (
           <p className="mt-2 text-xs text-critical">
-            Supabase is not configured, so exports cannot be generated.
+            KharchFlow is not configured, so exports cannot be generated.
           </p>
         ) : null}
       </Card>

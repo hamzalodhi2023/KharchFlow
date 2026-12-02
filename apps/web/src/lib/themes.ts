@@ -23,7 +23,7 @@ export const THEMES = [
     id: 'classic-light',
     name: 'Classic Light',
     mode: 'light',
-    description: 'The original SpendWise palette — soft green canvas, emerald accents.',
+    description: 'The original KharchFlow palette — soft green canvas, emerald accents.',
     preview: { canvas: '#f5f8f6', surface: '#ffffff', brand: '#047857', ink: '#0b1a14' },
   },
   {

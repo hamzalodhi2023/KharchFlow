@@ -3,7 +3,10 @@ import {
   BarChart3,
   Check,
   FileSpreadsheet,
+  Github,
+  Globe,
   Landmark,
+  Linkedin,
   LockKeyhole,
   PiggyBank,
   ShieldCheck,
@@ -113,7 +116,7 @@ export function LandingPage() {
               <span className="text-brand">accounted for.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted">
-              SpendWise brings your accounts, spending and budgets into one clear picture, so you know
+              KharchFlow brings your accounts, spending and budgets into one clear picture, so you know
               what is left before you spend it — not after.
             </p>
 
@@ -178,7 +181,7 @@ export function LandingPage() {
                 Set up once, stay current in minutes a week
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                SpendWise is not a bank connection puzzle. You record what happened, and the database
+                KharchFlow is not a bank connection puzzle. You record what happened, and the database
                 derives balances, budget usage and analytics consistently.
               </p>
             </div>
@@ -210,9 +213,8 @@ export function LandingPage() {
                   Your records are private by construction
                 </h2>
                 <p className="mt-3 max-w-lg text-sm leading-relaxed text-brand-100">
-                  SpendWise does not hold your money and never asks for bank credentials. Authentication
-                  and row-level security run on Supabase, so every query is limited to the signed-in user
-                  at the database layer.
+                  KharchFlow does not hold your money and never asks for bank credentials. Every query is
+                  limited to the signed-in user at the database layer through row-level security.
                 </p>
               </div>
 
@@ -220,7 +222,7 @@ export function LandingPage() {
                 {[
                   'Row-level security on every table, enforced by Postgres',
                   'No service-role or secret keys in the browser',
-                  'Sessions managed by Supabase Auth with automatic refresh',
+                  'Sessions managed securely with automatic refresh',
                   'CSV exports contain only your own records',
                 ].map((item) => (
                   <li
@@ -309,9 +311,43 @@ export function LandingPage() {
           </div>
         </div>
         <div className="border-t border-line">
-          <p className="mx-auto w-full max-w-6xl px-5 py-4 text-xs text-ink-subtle">
-            © {new Date().getFullYear()} SpendWise. Built on Supabase.
-          </p>
+          <div className="mx-auto w-full max-w-6xl px-5 py-4 text-xs text-ink-subtle">
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+              <p>© {new Date().getFullYear()} KharchFlow. All rights reserved.</p>
+              <div className="flex flex-col items-center gap-2 sm:items-end">
+                <p className="text-ink-muted">Designed &amp; Developed by Hamza Khan Lodhi</p>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="https://github.com/hamzalodhi2023"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile of Hamza Khan Lodhi"
+                    className="text-ink-subtle transition-colors hover:text-ink"
+                  >
+                    <Github className="size-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/hamzakhanlodhi/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile of Hamza Khan Lodhi"
+                    className="text-ink-subtle transition-colors hover:text-ink"
+                  >
+                    <Linkedin className="size-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://hamza-khan-lodhi.netlify.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Portfolio of Hamza Khan Lodhi"
+                    className="text-ink-subtle transition-colors hover:text-ink"
+                  >
+                    <Globe className="size-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

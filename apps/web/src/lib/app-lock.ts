@@ -319,11 +319,11 @@ export async function enrollPlatformBiometric(label: string): Promise<string> {
   const credential = (await navigator.credentials.create({
     publicKey: {
       challenge: randomChallenge() as unknown as BufferSource,
-      rp: { id: relyingPartyId(), name: 'SpendWise' },
+      rp: { id: relyingPartyId(), name: 'KharchFlow' },
       user: {
         id: globalThis.crypto.getRandomValues(new Uint8Array(16)) as unknown as BufferSource,
-        name: label || 'SpendWise user',
-        displayName: label || 'SpendWise user',
+        name: label || 'KharchFlow user',
+        displayName: label || 'KharchFlow user',
       },
       pubKeyCredParams: [
         { type: 'public-key', alg: -7 },

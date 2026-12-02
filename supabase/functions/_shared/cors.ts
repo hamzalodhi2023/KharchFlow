@@ -1,4 +1,4 @@
-// Shared CORS headers for SpendWise Edge Functions.
+// Shared CORS headers for KharchFlow Edge Functions.
 // Requests are authenticated with a bearer token (no cookies), so a wildcard
 // origin does not expose user data: RLS still scopes every row to the caller.
 

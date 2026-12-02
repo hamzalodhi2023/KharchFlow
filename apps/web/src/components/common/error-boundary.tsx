@@ -50,7 +50,7 @@ export class AppErrorBoundary extends Component<
           <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-canvas">
             <AlertTriangle className="size-5 text-ink-muted" aria-hidden="true" />
           </div>
-          <h1 className="mt-4 text-lg font-semibold text-ink">SpendWise hit a problem</h1>
+          <h1 className="mt-4 text-lg font-semibold text-ink">KharchFlow hit a problem</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
             This screen could not be opened. Nothing stored on this device has been changed, and
             changes waiting to upload are still saved.
@@ -58,7 +58,7 @@ export class AppErrorBoundary extends Component<
           <div className="mt-5 flex justify-center gap-3">
             <Button onClick={this.reload}>
               <RefreshCw className="size-4" aria-hidden="true" />
-              Reload SpendWise
+              Reload KharchFlow
             </Button>
             <button
               type="button"

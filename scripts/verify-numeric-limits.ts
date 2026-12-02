@@ -1,5 +1,5 @@
 /**
- * SpendWise - numeric limits regression test.
+ * KharchFlow - numeric limits regression test.
  *
  * Reproduces the production dashboard failure "numeric field overflow" without
  * touching any real database: a throwaway PostgreSQL cluster is created in the

@@ -85,7 +85,7 @@ export function SignUpPage() {
 
   return (
     <AuthShell
-      title="Create your SpendWise account"
+      title="Create your KharchFlow account"
       description="Start tracking balances, spending and budgets in minutes."
       footer={
         <>

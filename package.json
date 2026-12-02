@@ -2,7 +2,7 @@
   "name": "spendwise",
   "version": "0.1.0",
   "private": true,
-  "description": "SpendWise - professional expense tracker SaaS (Supabase backend + React frontend)",
+  "description": "KharchFlow - professional expense tracker SaaS (Supabase backend + React frontend)",
   "type": "module",
   "engines": {
     "node": ">=20"

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "SpendWise React client: dashboard, transactions, accounts, budgets, analytics and reports.",
+  "description": "KharchFlow React client: dashboard, transactions, accounts, budgets, analytics and reports.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

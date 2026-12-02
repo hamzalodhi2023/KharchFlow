@@ -58,7 +58,7 @@ export function DeleteAccountCard({ onDelete }: DeleteAccountCardProps) {
     <Card className="border-critical/30">
       <CardHeader
         title="Delete account"
-        description="Permanently remove your SpendWise account and every record in it."
+        description="Permanently remove your KharchFlow account and every record in it."
       />
       <CardContent className="space-y-3">
         <p className="text-sm text-ink-muted">
@@ -118,7 +118,7 @@ export function DeleteAccountCard({ onDelete }: DeleteAccountCardProps) {
           <Field
             label="Current password"
             htmlFor="delete-account-password"
-            hint="Your password is re-checked with Supabase before anything is deleted."
+            hint="Your password is re-checked before anything is deleted."
             required
           >
             <PasswordInput

@@ -17,20 +17,20 @@ export function InstallAppCard() {
 
   const handleInstall = async () => {
     const outcome = await install()
-    if (outcome === 'accepted') toast.success('SpendWise installed')
+    if (outcome === 'accepted') toast.success('KharchFlow installed')
   }
 
   return (
     <Card>
       <CardHeader
         title="Install app"
-        description="Use SpendWise in its own window on your phone or desktop."
+        description="Use KharchFlow in its own window on your phone or desktop."
         action={installed ? <Badge tone="positive">Installed</Badge> : undefined}
       />
       <CardContent className="space-y-3">
         {installed ? (
           <p className="text-sm text-ink-muted">
-            SpendWise is installed on this device and opens in its own window.
+            KharchFlow is installed on this device and opens in its own window.
           </p>
         ) : canPrompt ? (
           <>
@@ -41,7 +41,7 @@ export function InstallAppCard() {
               Install app
             </Button>
             <p className="text-xs text-ink-subtle">
-              Adds SpendWise to this device — no app store and no extra account needed.
+              Adds KharchFlow to this device — no app store and no extra account needed.
             </p>
           </>
         ) : supported && instructions ? (
@@ -62,7 +62,7 @@ export function InstallAppCard() {
           <div className="flex items-start gap-2 rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink-muted">
             <Info className="mt-0.5 size-4 shrink-0 text-ink-subtle" aria-hidden="true" />
             <p>
-              This browser cannot install web apps. Open SpendWise in Chrome, Edge or Safari to
+              This browser cannot install web apps. Open KharchFlow in Chrome, Edge or Safari to
               install it.
             </p>
           </div>
@@ -70,7 +70,7 @@ export function InstallAppCard() {
 
         <p className="text-xs text-ink-subtle">
           Installation only caches the app's static files — accounts, transactions and budgets are
-          always loaded fresh from your Supabase session and never stored on the device.
+          always loaded fresh from your session and never stored on the device.
         </p>
       </CardContent>
     </Card>

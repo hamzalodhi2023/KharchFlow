@@ -1,5 +1,5 @@
 /*
- * SpendWise service worker.
+ * KharchFlow service worker.
  *
  * This file is a template: `apps/web/service-worker/plugin.ts` fills in the
  * cache version and the precache list below with the real build output and
@@ -10,7 +10,7 @@
  * Two rules keep a deployment from breaking a tab that is already open:
  *
  *   1. A new build installs into its own cache and never deletes the previous
- *      build's cache immediately. Assets are looked up across every SpendWise
+ *      build's cache immediately. Assets are looked up across every KharchFlow
  *      cache, so an old tab requesting an old hashed chunk still finds it.
  *      Old caches are pruned only after a grace period, keeping at most two.
  *   2. Navigations always get the freshest HTML the network can provide and
@@ -75,7 +75,7 @@ async function precache() {
 
   for (const url of REQUIRED_ENTRIES) {
     if (!(await cache.match(url))) {
-      throw new Error(`SpendWise could not precache the application shell (${url}).`)
+      throw new Error(`KharchFlow could not precache the application shell (${url}).`)
     }
   }
 
@@ -262,10 +262,10 @@ async function rememberAsset(key, response) {
 function offlinePage() {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SpendWise is offline</title>
+<title>KharchFlow is offline</title>
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f5f8f6;color:#0b1f18;font:16px/1.6 system-ui,sans-serif;padding:24px}
 main{max-width:26rem;text-align:center}h1{font-size:1.15rem;margin:0 0 .5rem}p{margin:0;color:#42564d}</style>
-</head><body><main><h1>SpendWise is offline</h1>
+</head><body><main><h1>KharchFlow is offline</h1>
 <p>This device has not stored the app yet. Reconnect once to download it; nothing on this device has been changed.</p>
 </main></body></html>`
   return new Response(html, {
@@ -324,7 +324,7 @@ function isHtmlResponse(response) {
 
 /** Plain, non-HTML failure for an asset that is neither cached nor reachable. */
 function assetUnavailable() {
-  return new Response('SpendWise is offline and this file is not cached.', {
+  return new Response('KharchFlow is offline and this file is not cached.', {
     status: 503,
     statusText: 'Service Unavailable',
     headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },

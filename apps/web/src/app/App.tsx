@@ -30,7 +30,7 @@ function ConfigNotice({ message }: { message: string }) {
       <div className="max-w-lg rounded-card border border-caution/30 bg-caution-soft p-6">
         <div className="flex items-center gap-2 text-caution">
           <AlertTriangle className="size-5" aria-hidden="true" />
-          <h1 className="text-base font-semibold text-ink">Supabase is not configured</h1>
+          <h1 className="text-base font-semibold text-ink">KharchFlow is not configured</h1>
         </div>
         <p className="mt-2 text-sm text-ink-muted">{message}</p>
         <pre className="mt-3 overflow-x-auto rounded-lg border border-line bg-surface p-3 text-xs text-ink">

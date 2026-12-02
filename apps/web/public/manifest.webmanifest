@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "SpendWise — Expense Tracker",
-  "short_name": "SpendWise",
-  "description": "Track accounts, transactions, budgets and spending analytics with SpendWise.",
+  "name": "KharchFlow — Expense Tracker",
+  "short_name": "KharchFlow",
+  "description": "Track accounts, transactions, budgets and spending analytics with KharchFlow.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",

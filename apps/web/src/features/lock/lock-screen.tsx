@@ -121,7 +121,7 @@ export function LockScreen() {
           <span className="rounded-2xl bg-brand-soft p-3 text-brand">
             <LockKeyhole className="size-6" aria-hidden="true" />
           </span>
-          <h1 className="mt-3 text-lg font-semibold text-ink">SpendWise is locked</h1>
+          <h1 className="mt-3 text-lg font-semibold text-ink">KharchFlow is locked</h1>
           <p className="mt-1 text-sm text-ink-muted">
             Unlock to see your accounts, transactions and budgets.
           </p>
@@ -184,7 +184,7 @@ export function LockScreen() {
           <ShieldAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           <p>
             The PIN is verified on this device and is never sent anywhere. Your records are still
-            protected by your Supabase sign-in.
+            protected by your sign-in.
           </p>
         </div>
 

@@ -29,11 +29,11 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
           className="pointer-events-none absolute end-[-6rem] -top-24 size-96 rounded-full bg-brand-500/20 blur-3xl"
           aria-hidden="true"
         />
-        <Link to="/" className="relative inline-flex items-center gap-2 text-white" aria-label="SpendWise home">
+        <Link to="/" className="relative inline-flex items-center gap-2 text-white" aria-label="KharchFlow home">
           <span className="flex size-9 items-center justify-center rounded-xl bg-white/10">
             <LockKeyhole className="size-4" aria-hidden="true" />
           </span>
-          <span className="text-lg font-semibold tracking-tight">SpendWise</span>
+          <span className="text-lg font-semibold tracking-tight">KharchFlow</span>
         </Link>
 
         <div className="relative max-w-md">
@@ -53,7 +53,7 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
         </div>
 
         <p className="relative text-xs text-brand-200/80">
-          SpendWise stores your data in your own Supabase project.
+          KharchFlow stores your data securely in your own private project.
         </p>
       </aside>
 

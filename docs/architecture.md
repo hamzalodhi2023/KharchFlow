@@ -1,8 +1,8 @@
-# SpendWise — Architecture
+# KharchFlow — Architecture
 
 ## 1. Purpose and status
 
-SpendWise is a multi-user expense tracker built as a portfolio-grade full-stack
+KharchFlow is a multi-user expense tracker built as a portfolio-grade full-stack
 SaaS. **Phase 1 — the Supabase backend — is applied to the live project and
 verified.** It provides the schema, RLS, functions, triggers, Edge Function,
 documentation and verification tooling. **Phase 2 — the React client — is
@@ -28,7 +28,7 @@ used by the app; the Edge Function authenticates with the user's own JWT.
 ## 3. Repository layout
 
 ```
-SpendWise/
+KharchFlow/
 ├── apps/
 │   └── web/                    # Phase 2 React client (scaffold only for now)
 │       ├── .env.example

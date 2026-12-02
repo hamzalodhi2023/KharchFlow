@@ -61,11 +61,11 @@ export function SignInPage() {
 
   return (
     <AuthShell
-      title="Sign in to SpendWise"
+      title="Sign in to KharchFlow"
       description="Enter your email and password to open your dashboard."
       footer={
         <>
-          New to SpendWise?{' '}
+          New to KharchFlow?{' '}
           <Link to="/sign-up" className="font-medium text-brand hover:underline">
             Create an account
           </Link>

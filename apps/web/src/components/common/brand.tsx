@@ -42,11 +42,11 @@ export function Brand({
     <Link
       to={to}
       className={cn('inline-flex items-center gap-2 rounded-lg font-semibold text-ink', className)}
-      aria-label="SpendWise home"
+      aria-label="KharchFlow home"
     >
       <BrandMark />
       {showWordmark ? (
-        <span className={cn('text-lg tracking-tight', wordmarkClassName)}>SpendWise</span>
+        <span className={cn('text-lg tracking-tight', wordmarkClassName)}>KharchFlow</span>
       ) : null}
     </Link>
   )

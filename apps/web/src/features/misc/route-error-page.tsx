@@ -100,7 +100,7 @@ function StaleRecovery({ details }: { details?: string }) {
         <>
           <Button onClick={retry}>
             <RefreshCw className="size-4" aria-hidden="true" />
-            Reload SpendWise
+            Reload KharchFlow
           </Button>
           <HomeLink />
         </>
@@ -117,7 +117,7 @@ function UnreachableRecovery({ details }: { details?: string }) {
   return (
     <RecoveryFrame
       icon={<WifiOff className="size-5 text-ink-muted" aria-hidden="true" />}
-      title="SpendWise cannot be reached"
+      title="KharchFlow cannot be reached"
       body={
         <>
           The server did not answer, so this page could not be downloaded. Your saved data on this
@@ -199,7 +199,7 @@ export function RouteErrorPage() {
       <RecoveryFrame
         icon={<AlertTriangle className="size-5 text-ink-muted" aria-hidden="true" />}
         title="Page not found"
-        body="That address does not belong to any part of SpendWise."
+        body="That address does not belong to any part of KharchFlow."
         action={<HomeLink />}
       />
     )
@@ -219,7 +219,7 @@ export function RouteErrorPage() {
         <>
           <Button onClick={reloadApp}>
             <RefreshCw className="size-4" aria-hidden="true" />
-            Reload SpendWise
+            Reload KharchFlow
           </Button>
           <HomeLink />
         </>
