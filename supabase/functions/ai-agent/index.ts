@@ -7,15 +7,33 @@
 // raw generateContent response. Tool execution happens on the client using
 // the caller's own session and RLS-scoped services.
 //
+// Reliability:
+// - 503 UNAVAILABLE is retried up to 3 times with exponential backoff.
+// - If the primary model stays unavailable, a fallback free-tier Flash model
+//   is tried (GEMINI_FALLBACK_MODEL, default gemini-3.6-flash).
+// - 429, 400 and authentication failures are surfaced as their own errors and
+//   are never retried or reported as 503.
+//
 // Auth: Authorization: Bearer <access_token>
-// Env:  GEMINI_API_KEY (required), GEMINI_MODEL (optional, default gemini-3.5-flash)
+// Env:  GEMINI_API_KEY (required)
+//       GEMINI_MODEL (optional, default gemini-3.8-flash)
+//       GEMINI_FALLBACK_MODEL (optional, default gemini-3.6-flash)
 // =============================================================================
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import { corsHeaders } from '../_shared/cors.ts'
+import {
+  DEFAULT_FALLBACK_MODEL,
+  DEFAULT_MODEL,
+  extractGeminiMessage,
+  generateContent,
+  MAX_RETRIES,
+  resolveModels,
+} from './gemini.ts'
 
-const DEFAULT_MODEL = 'gemini-3.5-flash'
 const MAX_BODY_BYTES = 256 * 1024
+
+const FRIENDLY_UNAVAILABLE = 'The AI assistant is temporarily unavailable. Please try again in a moment.'
 
 interface ProxyRequest {
   contents: unknown
@@ -63,8 +81,11 @@ Deno.serve(async (request: Request): Promise<Response> => {
 
   const apiKey = Deno.env.get('GEMINI_API_KEY')
   if (!apiKey) {
-    return jsonResponse(503, {
+    // A missing key is a configuration problem, not a service outage.
+    console.error('ai-agent: GEMINI_API_KEY is not configured')
+    return jsonResponse(500, {
       error: 'AI agent is not configured. Set GEMINI_API_KEY in the Supabase Edge Function secrets.',
+      code: 'ai_auth_error',
     })
   }
 
@@ -84,50 +105,78 @@ Deno.serve(async (request: Request): Promise<Response> => {
     return jsonResponse(400, { error: 'contents must be an array' })
   }
 
-  const model = (Deno.env.get('GEMINI_MODEL') ?? DEFAULT_MODEL).trim() || DEFAULT_MODEL
+  const primaryModel = (Deno.env.get('GEMINI_MODEL') ?? DEFAULT_MODEL).trim() || DEFAULT_MODEL
+  const fallbackModel = (Deno.env.get('GEMINI_FALLBACK_MODEL') ?? DEFAULT_FALLBACK_MODEL).trim() || DEFAULT_FALLBACK_MODEL
+  const models = resolveModels(primaryModel, fallbackModel)
 
   const geminiPayload: Record<string, unknown> = { contents: body.contents }
   if (body.tools !== undefined) geminiPayload.tools = body.tools
   if (body.systemInstruction !== undefined) geminiPayload.systemInstruction = body.systemInstruction
   if (body.generationConfig !== undefined) geminiPayload.generationConfig = body.generationConfig
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`
+  const result = await generateContent({
+    apiKey,
+    payload: geminiPayload,
+    primaryModel,
+    fallbackModel,
+    onRetry: (info) => {
+      console.warn(
+        `ai-agent: ${info.model} returned ${info.status}; retry ${info.attempt}/${MAX_RETRIES} in ${info.delayMs}ms`,
+      )
+    },
+  })
 
-  let geminiResponse: Response
-  try {
-    geminiResponse = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(geminiPayload),
+  if (result.status === 200) {
+    if (models.length > 1 && result.model !== models[0]) {
+      console.warn(`ai-agent: primary model unavailable, served by fallback model ${result.model}`)
+    }
+    return new Response(JSON.stringify(result.body), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
     })
-  } catch (err) {
-    console.error('ai-agent: network error calling Gemini', err instanceof Error ? err.message : String(err))
-    return jsonResponse(502, { error: 'Could not reach the AI service' })
   }
 
-  const text = await geminiResponse.text()
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(text)
-  } catch {
-    console.error('ai-agent: invalid JSON from Gemini')
-    return jsonResponse(502, { error: 'Invalid response from AI service' })
+  const detail = extractGeminiMessage(result.body)
+
+  if (result.status === 429) {
+    return jsonResponse(429, {
+      error: 'AI rate limit reached. Please wait and try again.',
+      code: 'ai_rate_limited',
+      detail,
+    })
+  }
+  if (result.status === 400) {
+    return jsonResponse(400, {
+      error: 'The AI request was invalid. Please rephrase and try again.',
+      code: 'ai_bad_request',
+      detail,
+    })
+  }
+  if (result.status === 401 || result.status === 403) {
+    // Never map an authentication/configuration failure to 503: retrying or
+    // falling back cannot fix a bad API key.
+    console.error('ai-agent: Gemini authentication failed. Check GEMINI_API_KEY.')
+    return jsonResponse(500, {
+      error: 'The AI assistant is not configured correctly. Please contact support.',
+      code: 'ai_auth_error',
+    })
+  }
+  if (result.status === 404 || result.status === 503) {
+    console.error(
+      `ai-agent: no model available after ${result.attempts} attempt(s); last model ${result.model} (status ${result.status})`,
+    )
+    return jsonResponse(503, { error: FRIENDLY_UNAVAILABLE, code: 'ai_unavailable' })
+  }
+  if (result.status === 502) {
+    return jsonResponse(502, {
+      error: 'Could not reach the AI service. Please try again.',
+      code: 'ai_network_error',
+    })
   }
 
-  if (!geminiResponse.ok) {
-    const message =
-      (parsed as { error?: { message?: string } })?.error?.message ?? `Gemini returned ${geminiResponse.status}`
-    if (geminiResponse.status === 429) {
-      return jsonResponse(429, { error: 'AI rate limit reached. Please wait and try again.', detail: message })
-    }
-    if (geminiResponse.status === 401 || geminiResponse.status === 403) {
-      return jsonResponse(503, { error: 'AI service authentication failed. Check GEMINI_API_KEY.', detail: message })
-    }
-    return jsonResponse(geminiResponse.status, { error: message })
-  }
-
-  return new Response(JSON.stringify(parsed), {
-    status: 200,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+  console.error(`ai-agent: unexpected Gemini status ${result.status} from ${result.model}`)
+  return jsonResponse(502, {
+    error: 'The AI service returned an unexpected error. Please try again.',
+    code: 'ai_upstream_error',
   })
 })

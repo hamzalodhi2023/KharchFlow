@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { buttonStyles } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/page-header'
 import { isOffline } from '@/offline/api'
-import { callAiAgent, type GeminiContent, type GeminiContentPart, type GeminiResponse } from '@/services/ai-agent'
+import { callAiAgent, friendlyAiErrorMessage, type GeminiContent, type GeminiContentPart, type GeminiResponse } from '@/services/ai-agent'
 import { AI_TOOLS, executeConfirmed, executeTool, type ToolResult } from './ai-tools'
 
 interface ChatMessage {
@@ -148,7 +148,7 @@ export function AiPage() {
       speak(finalText)
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
-      setMessages((m) => [...m, { id: uid(), role: 'assistant', text: `Error: ${msg}` }])
+      setMessages((m) => [...m, { id: uid(), role: 'assistant', text: friendlyAiErrorMessage(msg) }])
     } finally {
       setThinking(false)
     }

@@ -23,9 +23,14 @@ with Zod before it is applied.
 
    ```bash
    npx supabase secrets set GEMINI_API_KEY=<your-key>
-   # optional
-   npx supabase secrets set GEMINI_MODEL=gemini-3.5-flash
+   # optional (defaults shown)
+   npx supabase secrets set GEMINI_MODEL=gemini-3.8-flash
+   npx supabase secrets set GEMINI_FALLBACK_MODEL=gemini-3.6-flash
    ```
+
+   The primary and fallback models must both be currently available on the
+   Gemini API free tier. `gemini-3.5-flash` is deprecated (requests route to
+   `gemini-3.6-flash`), so do not use it as the primary model.
 
 3. For local development, copy `supabase/.env.example` to `supabase/.env`,
    fill in `GEMINI_API_KEY`, then serve:
@@ -53,3 +58,9 @@ with Zod before it is applied.
 - Requires an internet connection for AI responses; existing app features work
   offline.
 - Gemini free-tier rate limits apply; the agent surfaces 429 errors gracefully.
+- `503 UNAVAILABLE` responses are retried up to 3 times with exponential
+  backoff (500ms, 1s, 2s, plus jitter). If the primary model stays unavailable
+  or is retired (404), the agent automatically retries against
+  `GEMINI_FALLBACK_MODEL`.
+- `429`, `400` and authentication failures are reported as their own errors;
+  they are not retried and are not reported as a 503.
