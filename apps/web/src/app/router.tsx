@@ -93,11 +93,6 @@ const BillsPage = lazy(() =>
     default: module.BillsPage,
   })),
 )
-const AiPage = lazy(() =>
-  loadRouteChunk('ai', () => import('@/features/ai/ai-page')).then((module) => ({
-    default: module.AiPage,
-  })),
-)
 const NotificationsPage = lazy(() =>
   loadRouteChunk('notifications', () =>
     import('@/features/notifications/notifications-page'),
@@ -153,7 +148,6 @@ export const router = createBrowserRouter([
               { path: '/recurring', element: suspense(<RecurringPage />) },
               { path: '/savings', element: suspense(<SavingsPage />) },
               { path: '/bills', element: suspense(<BillsPage />) },
-              { path: '/ai', element: suspense(<AiPage />) },
               { path: '/categories', element: suspense(<CategoriesPage />) },
               { path: '/analytics', element: suspense(<AnalyticsPage />) },
               { path: '/reports', element: suspense(<ReportsPage />) },

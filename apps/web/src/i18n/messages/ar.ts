@@ -124,7 +124,6 @@ export const ar: Partial<Record<MessageKey, string>> = {
   "nav.recurring": "المتكررة",
   "nav.savings": "المدخرات",
   "nav.bills": "الفواتير",
-  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "يعمل دون اتصال — تُزامن التغييرات عند إعادة الاتصال.",
   "planning.upcoming": "القادمة",
   "planning.overdue": "متأخرة",

@@ -124,7 +124,6 @@ export const ur: Partial<Record<MessageKey, string>> = {
   "nav.recurring": "بار بار",
   "nav.savings": "بچت",
   "nav.bills": "بل",
-  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "آف لائن کام کرتا ہے — دوبارہ جڑنے پر تبدیلیاں ہم آہنگ ہوں گی۔",
   "planning.upcoming": "آنے والے",
   "planning.overdue": "واجب الادا",

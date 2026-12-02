@@ -124,7 +124,6 @@ export const id: Partial<Record<MessageKey, string>> = {
   "nav.recurring": "Berulang",
   "nav.savings": "Tabungan",
   "nav.bills": "Tagihan",
-  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "Bekerja offline — perubahan disinkronkan saat terhubung kembali.",
   "planning.upcoming": "Mendatang",
   "planning.overdue": "Terlambat",

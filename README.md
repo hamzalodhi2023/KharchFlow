@@ -300,13 +300,6 @@ Verified against the live project: `supabase db lint` reports no schema errors,
 `npm run verify:auth` passes 31/31 checks with real GoTrue sessions (then deletes
 its throwaway users). See `docs/security.md`.
 
-## AI Finance Agent
-
-SpendWise includes an AI Finance Agent powered by Google Gemini. It runs as a
-Supabase Edge Function (`supabase/functions/ai-agent`) so the `GEMINI_API_KEY`
-never reaches the browser. See `docs/ai-agent.md` for configuration and safety
-notes. The agent is available at `/ai` in the app.
-
 ## Deployment
 
 - **Backend** — Supabase Free (existing project). Free tier: 500 MB database,

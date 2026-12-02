@@ -124,7 +124,6 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "nav.recurring": "定期交易",
   "nav.savings": "储蓄",
   "nav.bills": "账单",
-  "nav.aiAssistant": "AI Assistant",
   "planning.offline": "支持离线 — 重新连接后自动同步更改。",
   "planning.upcoming": "即将到来",
   "planning.overdue": "已逾期",
