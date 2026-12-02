@@ -184,4 +184,9 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "alerts.remaining": "शेष",
   "planning.date": "तिथि",
   "planning.notes": "नोट्स",
+  "common.currency": "मुद्रा",
+  "bills.category": "श्रेणी",
+  "planning.active": "सक्रिय",
+  "savings.history": "हाल के योगदान",
+  "savings.deposit": "जमा",
 }

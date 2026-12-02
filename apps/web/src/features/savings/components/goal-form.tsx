@@ -133,7 +133,7 @@ export function GoalForm({ open, onClose, goal }: GoalFormProps) {
           </Field>
         </div>
 
-        <Field label={t('savings.target')} htmlFor="goal-currency" required>
+        <Field label={t('common.currency')} htmlFor="goal-currency" required>
           <Select id="goal-currency" {...register('currency')}>
             {CURRENCIES.map((option) => (
               <option key={option.code} value={option.code}>

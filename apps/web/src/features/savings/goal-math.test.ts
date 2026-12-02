@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SavingsContribution, SavingsGoal } from '@spendwise/shared'
 import {
+  contributionAmountError,
   contributionTotal,
   deriveGoalProgress,
   goalProgressPercentage,
@@ -120,6 +121,22 @@ describe('goalsSummary', () => {
     expect(summary.remaining).toBe(750)
     expect(summary.activeCount).toBe(1)
     expect(summary.completedCount).toBe(1)
+  })
+})
+
+describe('contributionAmountError', () => {
+  it('allows withdrawals up to the saved amount', () => {
+    expect(contributionAmountError('withdrawal', 1000, 1000)).toBeNull()
+    expect(contributionAmountError('withdrawal', 250.5, 1000)).toBeNull()
+  })
+
+  it('rejects a withdrawal larger than the saved amount', () => {
+    expect(contributionAmountError('withdrawal', 2000, 1000)).toMatch(/cannot withdraw/i)
+    expect(contributionAmountError('withdrawal', 0.01, 0)).toMatch(/cannot withdraw/i)
+  })
+
+  it('never restricts deposits', () => {
+    expect(contributionAmountError('deposit', 2000, 1000)).toBeNull()
   })
 })
 

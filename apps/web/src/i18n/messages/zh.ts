@@ -184,4 +184,9 @@ export const zh: Partial<Record<MessageKey, string>> = {
   "alerts.remaining": "剩余",
   "planning.date": "日期",
   "planning.notes": "备注",
+  "common.currency": "货币",
+  "bills.category": "分类",
+  "planning.active": "活跃",
+  "savings.history": "最近缴款",
+  "savings.deposit": "存入",
 }

@@ -184,4 +184,9 @@ export const ru: Partial<Record<MessageKey, string>> = {
   "alerts.remaining": "Осталось",
   "planning.date": "Дата",
   "planning.notes": "Заметки",
+  "common.currency": "Валюта",
+  "bills.category": "Категория",
+  "planning.active": "Активный",
+  "savings.history": "Последние взносы",
+  "savings.deposit": "Пополнение",
 }

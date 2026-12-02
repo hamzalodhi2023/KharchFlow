@@ -1,7 +1,12 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Archive, Check, Minus, Pause, Play, Plus, Target, Trash2, WifiOff } from 'lucide-react'
-import type { ContributionKind, SavingsContribution, SavingsGoal } from '@spendwise/shared'
+import type {
+  ContributionKind,
+  SavingsContribution,
+  SavingsGoal,
+  SavingsGoalProgress,
+} from '@spendwise/shared'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -39,7 +44,7 @@ export function SavingsPage() {
   const [editing, setEditing] = useState<SavingsGoal | null>(null)
   const [deleting, setDeleting] = useState<SavingsGoal | null>(null)
   const [contribution, setContribution] = useState<{
-    goal: SavingsGoal
+    goal: SavingsGoalProgress
     kind: ContributionKind
   } | null>(null)
 
@@ -109,7 +114,7 @@ export function SavingsPage() {
           ? t('planning.paused')
           : goal.status === 'archived'
             ? t('planning.archived')
-            : t('planning.upcoming')
+            : t('planning.active')
 
     return (
       <Card key={goal.id}>
@@ -229,7 +234,7 @@ export function SavingsPage() {
           </div>
 
           <div className="border-t border-line pt-3">
-            <p className="text-xs font-medium text-ink-muted">{t('savings.add')}</p>
+            <p className="text-xs font-medium text-ink-muted">{t('savings.history')}</p>
             {history.length === 0 ? (
               <p className="mt-1 text-xs text-ink-subtle">{t('savings.noContributions')}</p>
             ) : (
@@ -241,7 +246,7 @@ export function SavingsPage() {
                     </span>
                     <span className="flex items-center gap-2">
                       <Badge tone={row.kind === 'deposit' ? 'positive' : 'neutral'}>
-                        {row.kind === 'deposit' ? t('savings.add') : t('savings.withdraw')}
+                        {row.kind === 'deposit' ? t('savings.deposit') : t('savings.withdraw')}
                       </Badge>
                       <Button
                         size="icon"
@@ -348,6 +353,7 @@ export function SavingsPage() {
         open={Boolean(contribution)}
         onClose={() => setContribution(null)}
         goal={contribution?.goal ?? null}
+        available={contribution?.goal.saved_amount ?? 0}
         kind={contribution?.kind ?? 'deposit'}
       />
 

@@ -184,4 +184,9 @@ export const ur: Partial<Record<MessageKey, string>> = {
   "alerts.remaining": "باقی",
   "planning.date": "تاریخ",
   "planning.notes": "نوٹس",
+  "common.currency": "کرنسی",
+  "bills.category": "زمرہ",
+  "planning.active": "فعال",
+  "savings.history": "حالیہ شراکتیں",
+  "savings.deposit": "جمع",
 }

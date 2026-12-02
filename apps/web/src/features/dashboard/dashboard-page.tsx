@@ -24,6 +24,10 @@ import { ACCOUNT_TYPE_LABELS } from '@spendwise/shared'
 import { CategoryDonut } from './components/category-donut'
 import { IncomeExpenseChart } from './components/income-expense-chart'
 
+function countLabel(count: number, singular: string, plural = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
 function currentBudgets(budgets: BudgetProgress[]): BudgetProgress[] {
   const today = todayIso()
   return budgets.filter((budget) => budget.start_date <= today && budget.end_date >= today)
@@ -173,14 +177,14 @@ export function DashboardPage() {
         <StatCard
           label={t('dashboard.incomeThisMonth')}
           value={format(summaryData?.total_income ?? 0)}
-          hint={`${summaryData?.income_count ?? 0} transactions`}
+          hint={countLabel(summaryData?.income_count ?? 0, 'transaction')}
           icon={ArrowDownLeft}
           tone="positive"
         />
         <StatCard
           label={t('dashboard.expensesThisMonth')}
           value={format(summaryData?.total_expenses ?? 0)}
-          hint={`${summaryData?.expense_count ?? 0} transactions`}
+          hint={countLabel(summaryData?.expense_count ?? 0, 'transaction')}
           icon={ArrowUpRight}
           tone="critical"
         />

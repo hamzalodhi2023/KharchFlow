@@ -184,4 +184,9 @@ export const ar: Partial<Record<MessageKey, string>> = {
   "alerts.remaining": "المتبقي",
   "planning.date": "التاريخ",
   "planning.notes": "ملاحظات",
+  "common.currency": "العملة",
+  "bills.category": "الفئة",
+  "planning.active": "نشط",
+  "savings.history": "المساهمات الأخيرة",
+  "savings.deposit": "إيداع",
 }

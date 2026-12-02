@@ -176,7 +176,7 @@ export function CategoriesPage() {
                   {group.custom.length === 0 ? (
                     <EmptyState
                       title="No custom categories"
-                      description={`Add a ${group.type} category that matches how you spend.`}
+                      description={`Add an ${group.type} category that matches how you spend.`}
                       icon={Tags}
                       className="py-6"
                       action={
@@ -189,7 +189,7 @@ export function CategoriesPage() {
                             setFormOpen(true)
                           }}
                         >
-                          Add {group.type} category
+                          Add an {group.type} category
                         </Button>
                       }
                     />

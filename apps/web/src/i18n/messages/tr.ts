@@ -184,4 +184,9 @@ export const tr: Partial<Record<MessageKey, string>> = {
   "alerts.remaining": "Kalan",
   "planning.date": "Tarih",
   "planning.notes": "Notlar",
+  "common.currency": "Para Birimi",
+  "bills.category": "Kategori",
+  "planning.active": "Etkin",
+  "savings.history": "Son katkılar",
+  "savings.deposit": "Yatırma",
 }

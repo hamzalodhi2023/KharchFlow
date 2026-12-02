@@ -184,4 +184,9 @@ export const pt: Partial<Record<MessageKey, string>> = {
   "alerts.remaining": "Restante",
   "planning.date": "Data",
   "planning.notes": "Notas",
+  "common.currency": "Moeda",
+  "bills.category": "Categoria",
+  "planning.active": "Ativo",
+  "savings.history": "Contribuições recentes",
+  "savings.deposit": "Depósito",
 }

@@ -29,6 +29,10 @@ const EXPORT_TYPES: {
   { value: 'transfer', labelKey: 'reports.transfersOnly' },
 ]
 
+function countLabel(count: number, singular: string, plural = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
 export function ReportsPage() {
   const [range, setRange] = useState<DateRange>(currentMonthBounds)
   const [exportType, setExportType] = useState<'all' | TransactionType>('all')
@@ -144,20 +148,20 @@ export function ReportsPage() {
           <StatCard
             label={t('reports.totalIncome')}
             value={format(summaryData?.total_income ?? 0)}
-            hint={`${summaryData?.income_count ?? 0} income entries`}
+            hint={countLabel(summaryData?.income_count ?? 0, 'income entry', 'income entries')}
             isLoading={summary.isLoading}
           />
           <StatCard
             label={t('reports.totalExpenses')}
             value={format(summaryData?.total_expenses ?? 0)}
-            hint={`${summaryData?.expense_count ?? 0} expense entries`}
+            hint={countLabel(summaryData?.expense_count ?? 0, 'expense entry', 'expense entries')}
             isLoading={summary.isLoading}
             tone="critical"
           />
           <StatCard
             label={t('reports.netSavings')}
             value={format(summaryData?.net_savings ?? 0)}
-            hint={`${summaryData?.transaction_count ?? 0} transactions`}
+            hint={countLabel(summaryData?.transaction_count ?? 0, 'transaction')}
             isLoading={summary.isLoading}
             tone="positive"
           />

@@ -196,7 +196,7 @@ export function BillForm({ open, onClose, bill }: BillFormProps) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t('nav.categories')} htmlFor="bill-category">
+          <Field label={t('bills.category')} htmlFor="bill-category">
             <Select id="bill-category" {...register('category_id')}>
               <option value="">—</option>
               {categoryOptions.map((category) => (
@@ -207,7 +207,7 @@ export function BillForm({ open, onClose, bill }: BillFormProps) {
             </Select>
           </Field>
 
-          <Field label={t('savings.target')} htmlFor="bill-currency" required>
+          <Field label={t('common.currency')} htmlFor="bill-currency" required>
             <Select id="bill-currency" {...register('currency')}>
               {CURRENCIES.map((option) => (
                 <option key={option.code} value={option.code}>

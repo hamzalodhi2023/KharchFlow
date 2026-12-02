@@ -13,6 +13,7 @@ import { Modal } from '@/components/ui/modal'
 import { useI18n } from '@/i18n'
 import { todayIso } from '@/lib/dates'
 import { describeError } from '@/lib/errors'
+import { contributionAmountError } from '../goal-math'
 import { useAddContribution } from '../hooks'
 
 interface ContributionFormValues {
@@ -24,10 +25,12 @@ interface ContributionFormProps {
   open: boolean
   onClose: () => void
   goal: SavingsGoal | null
+  /** Money the goal has saved so far; a withdrawal can never exceed it. */
+  available?: number
   kind: ContributionKind
 }
 
-export function ContributionForm({ open, onClose, goal, kind }: ContributionFormProps) {
+export function ContributionForm({ open, onClose, goal, available = 0, kind }: ContributionFormProps) {
   const { t } = useI18n()
   const addContribution = useAddContribution()
   const [formError, setFormError] = useState<string | null>(null)
@@ -67,6 +70,13 @@ export function ContributionForm({ open, onClose, goal, kind }: ContributionForm
         }
       }
       setFormError(parsed.error.issues[0]?.message ?? 'Check the highlighted fields.')
+      return
+    }
+
+    const amountError = contributionAmountError(kind, parsed.data.amount, available)
+    if (amountError) {
+      setError('amount', { message: amountError })
+      setFormError(amountError)
       return
     }
 

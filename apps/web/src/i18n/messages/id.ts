@@ -184,4 +184,9 @@ export const id: Partial<Record<MessageKey, string>> = {
   "alerts.remaining": "Sisa",
   "planning.date": "Tanggal",
   "planning.notes": "Catatan",
+  "common.currency": "Mata Uang",
+  "bills.category": "Kategori",
+  "planning.active": "Aktif",
+  "savings.history": "Kontribusi terbaru",
+  "savings.deposit": "Setoran",
 }

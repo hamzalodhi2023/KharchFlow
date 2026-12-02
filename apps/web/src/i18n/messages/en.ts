@@ -186,6 +186,11 @@ export const en = {
   "alerts.remaining": "Remaining",
   "planning.date": "Date",
   "planning.notes": "Notes",
+  "common.currency": "Currency",
+  "bills.category": "Category",
+  "planning.active": "Active",
+  "savings.history": "Recent contributions",
+  "savings.deposit": "Deposit",
 } as const
 
 export type MessageKey = keyof typeof en

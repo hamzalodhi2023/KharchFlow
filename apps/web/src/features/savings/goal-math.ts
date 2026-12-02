@@ -11,6 +11,7 @@
  */
 
 import type {
+  ContributionKind,
   SavingsContribution,
   SavingsGoal,
   SavingsGoalProgress,
@@ -25,6 +26,24 @@ export function contributionTotal(contributions: readonly SavingsContribution[])
     return total + (contribution.kind === 'withdrawal' ? -amount : amount)
   }, 0)
   return fromMinorUnits(minor)
+}
+
+/**
+ * A withdrawal may never exceed the money the goal has actually saved, so a
+ * goal can not be driven negative by a single contribution.
+ */
+export function contributionAmountError(
+  kind: ContributionKind,
+  amount: number | string,
+  saved: number,
+): string | null {
+  if (kind !== 'withdrawal') return null
+  const value = Number(amount)
+  if (!Number.isFinite(value) || value <= 0) return null
+  if (toMinorUnits(value) > toMinorUnits(Math.max(0, saved))) {
+    return 'You cannot withdraw more than this goal has saved.'
+  }
+  return null
 }
 
 export function goalProgressPercentage(saved: number, target: number): number {

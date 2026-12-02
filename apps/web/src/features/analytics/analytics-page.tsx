@@ -29,6 +29,10 @@ import {
 import { TopCategoriesChart } from './components/top-categories-chart'
 import { TrendsChart } from './components/trends-chart'
 
+function countLabel(count: number, singular: string, plural = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
 function initialRange(): DateRange {
   const current = currentMonthBounds()
   return { start: addMonths(current.start, -2), end: current.end }
@@ -128,21 +132,21 @@ export function AnalyticsPage() {
           <StatCard
             label={t('analytics.income')}
             value={format(summaryData?.total_income ?? 0)}
-            hint={`${summaryData?.income_count ?? 0} entries`}
+            hint={countLabel(summaryData?.income_count ?? 0, 'entry', 'entries')}
             icon={ArrowDownLeft}
             tone="positive"
           />
           <StatCard
             label={t('analytics.expenses')}
             value={format(summaryData?.total_expenses ?? 0)}
-            hint={`${summaryData?.expense_count ?? 0} entries`}
+            hint={countLabel(summaryData?.expense_count ?? 0, 'entry', 'entries')}
             icon={ArrowUpRight}
             tone="critical"
           />
           <StatCard
             label="Net savings"
             value={format(summaryData?.net_savings ?? 0)}
-            hint={`${summaryData?.transaction_count ?? 0} transactions in range`}
+            hint={`${countLabel(summaryData?.transaction_count ?? 0, 'transaction')} in range`}
             icon={PiggyBank}
             tone="brand"
           />
