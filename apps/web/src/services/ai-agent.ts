@@ -43,7 +43,14 @@ const MESSAGE_RATE_LIMITED = 'The AI assistant is getting too many requests righ
 const MESSAGE_BAD_REQUEST = 'The AI assistant could not process that request. Please rephrase and try again.'
 const MESSAGE_AUTH = 'The AI assistant is not available right now. Please try again later.'
 const MESSAGE_NETWORK = 'Could not reach the AI assistant. Check your connection and try again.'
+const MESSAGE_TIMEOUT = 'The AI assistant took too long to respond. Please try again.'
 const MESSAGE_GENERIC = 'The AI assistant ran into a problem. Please try again.'
+
+/**
+ * Client-side safety net: the Edge Function answers with a 504 inside ~55s, but
+ * if the transport itself stalls we abort instead of waiting forever.
+ */
+export const AI_REQUEST_TIMEOUT_MS = 60_000
 
 /**
  * Turn any upstream/transport error text into a short, friendly message the
@@ -54,6 +61,9 @@ export function friendlyAiErrorMessage(raw: string): string {
   const message = (raw ?? '').trim()
   const lower = message.toLowerCase()
 
+  if (lower.includes('timed out') || lower.includes('timeout') || lower.includes('took too long') || lower.includes('504')) {
+    return MESSAGE_TIMEOUT
+  }
   if (lower.includes('temporarily unavailable') || lower.includes('unavailable') || lower.includes('overloaded') || lower.includes('503')) {
     return MESSAGE_UNAVAILABLE
   }
@@ -88,9 +98,32 @@ export function friendlyAiErrorMessage(raw: string): string {
  * errors so callers can react.
  */
 export async function callAiAgent(request: GeminiGenerateRequest): Promise<GeminiResponse> {
-  const { data, error } = await supabase.functions.invoke<GeminiResponse>('ai-agent', {
-    body: request,
+  const controller = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timedOut = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort()
+      reject(new Error('AI request timed out'))
+    }, AI_REQUEST_TIMEOUT_MS)
   })
+
+  let data: GeminiResponse | null
+  let error: unknown
+  try {
+    const response = await Promise.race([
+      supabase.functions.invoke<GeminiResponse>('ai-agent', {
+        body: request,
+        signal: controller.signal,
+      }),
+      timedOut,
+    ])
+    data = response.data
+    error = response.error
+  } catch (err) {
+    throw new Error(friendlyAiErrorMessage(err instanceof Error ? err.message : String(err)))
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
 
   if (error) {
     // supabase-js wraps non-2xx as FunctionsHttpError with a context response.

@@ -13,6 +13,9 @@
 //   is tried (GEMINI_FALLBACK_MODEL, default gemini-3.6-flash).
 // - 429, 400 and authentication failures are surfaced as their own errors and
 //   are never retried or reported as 503.
+// - Each Gemini call times out after ~22s and every retry/fallback attempt must
+//   finish inside a ~55s overall deadline. Exhausting it returns 504
+//   (code ai_timeout) so the worker is never killed at Supabase's 150s limit.
 //
 // Auth: Authorization: Bearer <access_token>
 // Env:  GEMINI_API_KEY (required)
@@ -25,6 +28,8 @@ import { corsHeaders } from '../_shared/cors.ts'
 import {
   DEFAULT_FALLBACK_MODEL,
   DEFAULT_MODEL,
+  DEFAULT_OVERALL_DEADLINE_MS,
+  DEFAULT_REQUEST_TIMEOUT_MS,
   extractGeminiMessage,
   generateContent,
   MAX_RETRIES,
@@ -34,6 +39,7 @@ import {
 const MAX_BODY_BYTES = 256 * 1024
 
 const FRIENDLY_UNAVAILABLE = 'The AI assistant is temporarily unavailable. Please try again in a moment.'
+const FRIENDLY_TIMEOUT = 'The AI assistant took too long to respond. Please try again.'
 
 interface ProxyRequest {
   contents: unknown
@@ -119,6 +125,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
     payload: geminiPayload,
     primaryModel,
     fallbackModel,
+    requestTimeoutMs: DEFAULT_REQUEST_TIMEOUT_MS,
+    overallDeadlineMs: DEFAULT_OVERALL_DEADLINE_MS,
     onRetry: (info) => {
       console.warn(
         `ai-agent: ${info.model} returned ${info.status}; retry ${info.attempt}/${MAX_RETRIES} in ${info.delayMs}ms`,
@@ -137,6 +145,13 @@ Deno.serve(async (request: Request): Promise<Response> => {
   }
 
   const detail = extractGeminiMessage(result.body)
+
+  if (result.status === 504) {
+    console.error(
+      `ai-agent: deadline exceeded after ${result.attempts} attempt(s) on ${result.model}: ${detail ?? 'timeout'}`,
+    )
+    return jsonResponse(504, { error: FRIENDLY_TIMEOUT, code: 'ai_timeout' })
+  }
 
   if (result.status === 429) {
     return jsonResponse(429, {

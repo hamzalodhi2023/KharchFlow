@@ -64,3 +64,22 @@ with Zod before it is applied.
   `GEMINI_FALLBACK_MODEL`.
 - `429`, `400` and authentication failures are reported as their own errors;
   they are not retried and are not reported as a 503.
+
+## Timeouts and execution limits
+
+- Every individual Gemini HTTP request is aborted after **22 seconds**
+  (`DEFAULT_REQUEST_TIMEOUT_MS` in `supabase/functions/ai-agent/gemini.ts`). A
+  hanging connection is never awaited indefinitely.
+- The whole operation — retries **and** the fallback model — must finish inside
+  a **55 second** overall deadline (`DEFAULT_OVERALL_DEADLINE_MS`). Backoff sleeps
+  and further attempts are skipped once the remaining budget cannot cover them,
+  and each attempt is capped at the remaining budget.
+- When time runs out the function returns **HTTP 504** with
+  `{ code: "ai_timeout" }` and the message "The AI assistant took too long to
+  respond. Please try again." The frontend also aborts a stalled transport after
+  60 seconds (`AI_REQUEST_TIMEOUT_MS`) so the UI never spins forever.
+- One chat turn may use at most 6 model round trips and 12 tool executions
+  (`MAX_AGENT_ROUNDS` / `MAX_TOOL_CALLS_PER_TURN` in `ai-page.tsx`); beyond that
+  the agent stops with an explanatory message.
+- This keeps the Edge Function well below Supabase's 150s wall-clock limit,
+  which previously surfaced as `546 WORKER_RESOURCE_LIMIT`.

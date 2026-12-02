@@ -95,6 +95,12 @@ describe('friendlyAiErrorMessage', () => {
     expect(friendlyAiErrorMessage('AI rate limit reached')).toContain('too many requests')
   })
 
+  it('maps timeouts and 504 responses to a took-too-long message', () => {
+    expect(friendlyAiErrorMessage('AI request timed out')).toContain('took too long')
+    expect(friendlyAiErrorMessage('The AI assistant took too long to respond.')).toContain('took too long')
+    expect(friendlyAiErrorMessage('Edge Function returned 504')).toContain('took too long')
+  })
+
   it('maps bad requests and sessions', () => {
     expect(friendlyAiErrorMessage('400 invalid argument')).toContain('could not process')
     expect(friendlyAiErrorMessage('Invalid or expired session')).toContain('sign in again')

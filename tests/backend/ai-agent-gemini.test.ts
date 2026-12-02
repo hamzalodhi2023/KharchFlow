@@ -4,6 +4,8 @@ import {
   backoffDelay,
   DEFAULT_FALLBACK_MODEL,
   DEFAULT_MODEL,
+  DEFAULT_OVERALL_DEADLINE_MS,
+  DEFAULT_REQUEST_TIMEOUT_MS,
   generateContent,
   MAX_RETRIES,
   resolveModels,
@@ -197,5 +199,125 @@ describe('generateContent retry and fallback', () => {
 
     expect(result.status).toBe(200)
     expect(sleepImpl.mock.calls.map((c) => c[0])).toEqual([2000])
+  })
+})
+
+describe('generateContent timeouts and deadlines', () => {
+  it('uses a strict per-request timeout and an overall deadline below the worker limit', () => {
+    expect(DEFAULT_REQUEST_TIMEOUT_MS).toBeGreaterThanOrEqual(20_000)
+    expect(DEFAULT_REQUEST_TIMEOUT_MS).toBeLessThanOrEqual(25_000)
+    expect(DEFAULT_OVERALL_DEADLINE_MS).toBeGreaterThanOrEqual(55_000)
+    expect(DEFAULT_OVERALL_DEADLINE_MS).toBeLessThanOrEqual(60_000)
+  })
+
+  it('aborts a hanging Gemini request instead of waiting forever', async () => {
+    let aborted = false
+    const fetchImpl = vi.fn((_url: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+      init?.signal?.addEventListener('abort', () => {
+        aborted = true
+      })
+      // A request that never settles on its own.
+      return new Promise<Response>(() => {})
+    }) as unknown as typeof fetch
+    const sleepImpl = vi.fn(async () => {})
+
+    const startedAt = Date.now()
+    const result = await generateContent({
+      apiKey: 'test-key',
+      payload: { contents: [] },
+      fetchImpl,
+      sleepImpl,
+      requestTimeoutMs: 10,
+      overallDeadlineMs: 5_000,
+    })
+
+    expect(result.status).toBe(504)
+    expect(result.timedOut).toBe(true)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    expect(aborted).toBe(true)
+    expect(sleepImpl).not.toHaveBeenCalled()
+    expect(Date.now() - startedAt).toBeLessThan(1_000)
+  })
+
+  it('does not retry or fall back after a timeout', async () => {
+    const fetchImpl = vi.fn((_url: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          reject(new DOMException('aborted', 'AbortError'))
+        })
+      })
+    }) as unknown as typeof fetch
+
+    const result = await generateContent({
+      apiKey: 'test-key',
+      payload: { contents: [] },
+      fetchImpl,
+      sleepImpl: async () => {},
+      requestTimeoutMs: 10,
+    })
+
+    expect(result.status).toBe(504)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    expect(result.attempts).toBe(1)
+  })
+
+  it('never sleeps past the overall deadline', async () => {
+    let clock = 0
+    const fetchImpl = vi.fn(async () => jsonResponse(503, { error: { message: 'unavailable' } })) as unknown as typeof fetch
+    const sleepImpl = vi.fn(async (ms: number) => {
+      clock += ms
+    })
+
+    const result = await generateContent({
+      apiKey: 'test-key',
+      payload: { contents: [] },
+      fetchImpl,
+      sleepImpl,
+      nowImpl: () => clock,
+      requestTimeoutMs: 1_000,
+      overallDeadlineMs: 300,
+    })
+
+    expect(result.status).toBe(504)
+    expect(result.timedOut).toBe(true)
+    // The 500ms backoff would overshoot the 300ms budget, so no extra attempt.
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    expect(sleepImpl).not.toHaveBeenCalled()
+  })
+
+  it('stops before the first call when the budget is already spent', async () => {
+    let calls = 0
+    const fetchImpl = vi.fn(async () => jsonResponse(200, successBody)) as unknown as typeof fetch
+
+    const result = await generateContent({
+      apiKey: 'test-key',
+      payload: { contents: [] },
+      fetchImpl,
+      sleepImpl: async () => {},
+      // First read sets the deadline (0 + 100ms), later reads are past it.
+      nowImpl: () => (calls++ === 0 ? 0 : 5_000),
+      overallDeadlineMs: 100,
+    })
+
+    expect(result.status).toBe(504)
+    expect(fetchImpl).not.toHaveBeenCalled()
+    expect(result.attempts).toBe(0)
+  })
+
+  it('caps a slow attempt at the remaining budget, not the full timeout', async () => {
+    const fetchImpl = vi.fn(() => new Promise<Response>(() => {})) as unknown as typeof fetch
+
+    const startedAt = Date.now()
+    const result = await generateContent({
+      apiKey: 'test-key',
+      payload: { contents: [] },
+      fetchImpl,
+      sleepImpl: async () => {},
+      requestTimeoutMs: 30_000,
+      overallDeadlineMs: 15,
+    })
+
+    expect(result.status).toBe(504)
+    expect(Date.now() - startedAt).toBeLessThan(1_000)
   })
 })

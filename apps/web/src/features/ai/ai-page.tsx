@@ -23,6 +23,13 @@ const SUGGESTED = [
   'Mujhe laptop ke liye savings goal bana do, target 100000.',
 ]
 
+// Bounds one chat turn: Gemini may ask for tools repeatedly, but never more than
+// this many round trips or tool executions inside a single user message.
+const MAX_AGENT_ROUNDS = 6
+const MAX_TOOL_CALLS_PER_TURN = 12
+const TOOL_LIMIT_MESSAGE =
+  'I stopped because this request needed too many actions at once. Please ask me to continue if you still need more.'
+
 const SYSTEM_INSTRUCTION =
   'You are KharchFlow AI Finance Agent, a helpful, accurate assistant for a personal finance app. ' +
   'You understand English, Urdu, and Roman Urdu. You have tools to read and modify the user data. ' +
@@ -98,8 +105,9 @@ export function AiPage() {
 
     let finalText = ''
     let iterations = 0
+    let toolCalls = 0
     try {
-      while (iterations < 6) {
+      while (iterations < MAX_AGENT_ROUNDS) {
         iterations++
         const resp: GeminiResponse = await callAiAgent({
           contents,
@@ -121,8 +129,17 @@ export function AiPage() {
 
         // execute tools
         const functionResponses: GeminiContentPart[] = []
+        let toolLimitReached = false
         for (const fc of functionCalls) {
           const name = fc.functionCall!.name
+          if (toolCalls >= MAX_TOOL_CALLS_PER_TURN) {
+            toolLimitReached = true
+            functionResponses.push({
+              functionResponse: { name, response: { error: 'tool_call_limit_reached' } },
+            })
+            continue
+          }
+          toolCalls++
           const args = (fc.functionCall!.args ?? {}) as Record<string, unknown>
           const result: ToolResult = await executeTool(name, args)
           if (result.kind === 'confirm') {
@@ -140,6 +157,10 @@ export function AiPage() {
           }
         }
         contents.push({ role: 'user', parts: functionResponses })
+        if (toolLimitReached) {
+          finalText = TOOL_LIMIT_MESSAGE
+          break
+        }
       }
 
       if (!finalText) finalText = 'Done.'
