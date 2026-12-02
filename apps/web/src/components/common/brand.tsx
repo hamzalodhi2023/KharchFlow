@@ -1,19 +1,13 @@
+import { Wallet } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/cn'
 
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn('size-8', className)} aria-hidden="true">
-      <rect width="32" height="32" rx="9" className="fill-brand" />
-      <path
-        d="M11 10.5V21.5M11 16L21 10.5M11 16L21 21.5"
-        className="stroke-brand-ink"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </svg>
+    <Wallet
+      className={cn('size-8 fill-brand', className)}
+      aria-hidden="true"
+    />
   )
 }
 
@@ -37,7 +31,10 @@ export function Brand({
       className={cn('inline-flex items-center gap-2 rounded-lg font-semibold text-ink', className)}
       aria-label="KharchFlow home"
     >
-      <BrandMark />
+      <Wallet
+        className={cn('size-4 me-1', 'fill-brand')}
+        aria-hidden="true"
+      />
       {showWordmark ? (
         <span className={cn('text-lg tracking-tight', wordmarkClassName)}>KharchFlow</span>
       ) : null}
