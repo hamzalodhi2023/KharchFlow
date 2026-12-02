@@ -21,6 +21,8 @@ import { Badge } from '@/components/ui/badge'
 import { buttonStyles } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/cn'
+import { useSEO } from '@/hooks/use-seo'
+import { websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd } from '@/lib/structured-data'
 import { LandingPreview } from './landing-preview'
 
 const FEATURES = [
@@ -72,6 +74,14 @@ const STEPS = [
 ]
 
 export function LandingPage() {
+  useSEO({
+    title: 'KharchFlow — Free Personal Finance Manager & Expense Tracker',
+    description:
+      'KharchFlow is a free personal finance manager for tracking accounts, transactions, budgets, savings goals and spending analytics. Take control of your money.',
+    canonical: 'https://kharchflow.vercel.app/',
+    jsonLd: [websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd],
+  })
+
   return (
     <div className="min-h-dvh bg-canvas">
       <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/85 backdrop-blur">

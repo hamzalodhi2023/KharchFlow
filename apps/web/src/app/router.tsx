@@ -7,6 +7,7 @@ import { ProtectedRoute, PublicOnlyRoute } from '@/features/auth/protected-route
 import { AboutPage } from '@/features/about/about-page'
 import { LandingPage } from '@/features/landing/landing-page'
 import { RouteErrorPage } from '@/features/misc/route-error-page'
+import { NoIndex } from '@/components/common/no-index'
 import { loadRouteChunk } from '@/lib/route-chunk'
 
 /**
@@ -124,15 +125,15 @@ export const router = createBrowserRouter([
       {
         element: <PublicOnlyRoute />,
         children: [
-          { path: '/sign-in', element: suspense(<SignInPage />) },
-          { path: '/sign-up', element: suspense(<SignUpPage />) },
-          { path: '/forgot-password', element: suspense(<ForgotPasswordPage />) },
+          { path: '/sign-in', element: suspense(<NoIndex><SignInPage /></NoIndex>) },
+          { path: '/sign-up', element: suspense(<NoIndex><SignUpPage /></NoIndex>) },
+          { path: '/forgot-password', element: suspense(<NoIndex><ForgotPasswordPage /></NoIndex>) },
         ],
       },
       // Email links land here; reachable signed in or signed out.
-      { path: '/auth/callback', element: suspense(<AuthCallbackPage />) },
+      { path: '/auth/callback', element: suspense(<NoIndex><AuthCallbackPage /></NoIndex>) },
       // Reachable while signed in: the recovery link creates a session first.
-      { path: '/reset-password', element: suspense(<ResetPasswordPage />) },
+      { path: '/reset-password', element: suspense(<NoIndex><ResetPasswordPage /></NoIndex>) },
       {
         element: <ProtectedRoute />,
         children: [
@@ -143,18 +144,18 @@ export const router = createBrowserRouter([
               </AppLockGate>
             ),
             children: [
-              { path: '/dashboard', element: suspense(<DashboardPage />) },
-              { path: '/transactions', element: suspense(<TransactionsPage />) },
-              { path: '/accounts', element: suspense(<AccountsPage />) },
-              { path: '/budgets', element: suspense(<BudgetsPage />) },
-              { path: '/recurring', element: suspense(<RecurringPage />) },
-              { path: '/savings', element: suspense(<SavingsPage />) },
-              { path: '/bills', element: suspense(<BillsPage />) },
-              { path: '/categories', element: suspense(<CategoriesPage />) },
-              { path: '/analytics', element: suspense(<AnalyticsPage />) },
-              { path: '/reports', element: suspense(<ReportsPage />) },
-              { path: '/notifications', element: suspense(<NotificationsPage />) },
-              { path: '/settings', element: suspense(<SettingsPage />) },
+              { path: '/dashboard', element: suspense(<NoIndex><DashboardPage /></NoIndex>) },
+              { path: '/transactions', element: suspense(<NoIndex><TransactionsPage /></NoIndex>) },
+              { path: '/accounts', element: suspense(<NoIndex><AccountsPage /></NoIndex>) },
+              { path: '/budgets', element: suspense(<NoIndex><BudgetsPage /></NoIndex>) },
+              { path: '/recurring', element: suspense(<NoIndex><RecurringPage /></NoIndex>) },
+              { path: '/savings', element: suspense(<NoIndex><SavingsPage /></NoIndex>) },
+              { path: '/bills', element: suspense(<NoIndex><BillsPage /></NoIndex>) },
+              { path: '/categories', element: suspense(<NoIndex><CategoriesPage /></NoIndex>) },
+              { path: '/analytics', element: suspense(<NoIndex><AnalyticsPage /></NoIndex>) },
+              { path: '/reports', element: suspense(<NoIndex><ReportsPage /></NoIndex>) },
+              { path: '/notifications', element: suspense(<NoIndex><NotificationsPage /></NoIndex>) },
+              { path: '/settings', element: suspense(<NoIndex><SettingsPage /></NoIndex>) },
             ],
           },
         ],

@@ -2,8 +2,15 @@ import { Compass } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Brand } from '@/components/common/brand'
 import { buttonStyles } from '@/components/ui/button'
+import { useSEO } from '@/hooks/use-seo'
 
 export function NotFoundPage() {
+  useSEO({
+    title: 'Page Not Found — KharchFlow',
+    description: 'The page you are looking for does not exist.',
+    noindex: true,
+  })
+
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-5 px-5 text-center">
       <Brand />

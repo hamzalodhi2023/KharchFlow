@@ -6,7 +6,7 @@
   "description": "KharchFlow React client: dashboard, transactions, accounts, budgets, analytics and reports.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npx tsx scripts/prerender.tsx",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --config vitest.config.ts",

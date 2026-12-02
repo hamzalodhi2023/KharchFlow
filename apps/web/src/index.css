@@ -422,12 +422,39 @@
  * browser's own accessibility features keep working.
  * -------------------------------------------------------------------------- */
 @layer base {
+  /* Default: text is selectable (paragraphs, descriptions, content) */
   body {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* Prevent selection on interactive UI elements and chrome */
+  button,
+  [role='button'],
+  a,
+  nav,
+  nav *,
+  [data-sidebar],
+  [data-sidebar] *,
+  header,
+  footer,
+  .no-select,
+  .select-none {
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
   }
 
+  /* Prevent selection on badges, icons, labels in UI chrome */
+  .badge,
+  [data-badge],
+  svg,
+  [aria-hidden='true'] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Editable controls remain selectable */
   input,
   textarea,
   select,

@@ -1,0 +1,12 @@
+# robots.txt for KharchFlow
+# https://kharchflow.vercel.app
+
+User-agent: *
+Allow: /
+
+# Private routes are protected by authentication and marked noindex.
+# They are listed here for clarity, but crawlers may still
+# discover noindex directives by crawling these paths.
+# Sensitive user data is never exposed.
+
+Sitemap: https://kharchflow.vercel.app/sitemap.xml
