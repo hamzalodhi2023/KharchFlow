@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { AlertCircle } from 'lucide-react'
@@ -18,6 +18,7 @@ import { useCurrency } from '@/hooks/use-currency'
 import { useI18n } from '@/i18n'
 import { todayIso } from '@/lib/dates'
 import { describeError } from '@/lib/errors'
+import { billCategoryOptions } from '../bill-categories'
 import { useCreateBill, useUpdateBill } from '../hooks'
 
 interface BillFormValues {
@@ -44,6 +45,10 @@ export function BillForm({ open, onClose, bill }: BillFormProps) {
   const createBill = useCreateBill()
   const updateBill = useUpdateBill()
   const [formError, setFormError] = useState<string | null>(null)
+  const categoryOptions = useMemo(
+    () => billCategoryOptions(categories ?? [], bill?.category_id),
+    [categories, bill?.category_id],
+  )
 
   const isEditing = Boolean(bill)
   const {
@@ -194,7 +199,7 @@ export function BillForm({ open, onClose, bill }: BillFormProps) {
           <Field label={t('nav.categories')} htmlFor="bill-category">
             <Select id="bill-category" {...register('category_id')}>
               <option value="">—</option>
-              {(categories ?? []).map((category) => (
+              {categoryOptions.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
                 </option>
