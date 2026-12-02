@@ -6,18 +6,11 @@ export function BrandMark({ className }: { className?: string }) {
     <svg viewBox="0 0 32 32" className={cn('size-8', className)} aria-hidden="true">
       <rect width="32" height="32" rx="9" className="fill-brand" />
       <path
-        d="M10 21.5V10.5h5.6a3.4 3.4 0 0 1 0 6.8H13"
+        d="M11 10.5V21.5M11 16L21 10.5M11 16L21 21.5"
         className="stroke-brand-ink"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
-        fill="none"
-      />
-      <path
-        d="M16.4 17.3 21 21.5"
-        className="stroke-brand-ink"
-        strokeWidth="2.4"
-        strokeLinecap="round"
         fill="none"
       />
     </svg>

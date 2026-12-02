@@ -87,6 +87,9 @@ export function LandingPage() {
             <a href="#security" className="transition-colors hover:text-ink">
               Security
             </a>
+            <Link to="/about" className="transition-colors hover:text-ink">
+              About
+            </Link>
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle className="hidden sm:inline-flex" />
@@ -285,6 +288,11 @@ export function LandingPage() {
                   <a href="#security" className="transition-colors hover:text-ink">
                     Security
                   </a>
+                </li>
+                <li>
+                  <Link to="/about" className="transition-colors hover:text-ink">
+                    About
+                  </Link>
                 </li>
               </ul>
             </div>

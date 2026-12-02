@@ -4,6 +4,7 @@ import { PageLoading } from '@/components/common/loading-state'
 import { AppLayout } from '@/components/layout/app-layout'
 import { AppLockGate } from '@/features/lock/app-lock-gate'
 import { ProtectedRoute, PublicOnlyRoute } from '@/features/auth/protected-route'
+import { AboutPage } from '@/features/about/about-page'
 import { LandingPage } from '@/features/landing/landing-page'
 import { RouteErrorPage } from '@/features/misc/route-error-page'
 import { loadRouteChunk } from '@/lib/route-chunk'
@@ -119,6 +120,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
       { path: '/', element: <LandingPage /> },
+      { path: '/about', element: <AboutPage /> },
       {
         element: <PublicOnlyRoute />,
         children: [
