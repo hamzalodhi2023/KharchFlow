@@ -75,9 +75,9 @@ const STEPS = [
 
 export function LandingPage() {
   useSEO({
-    title: 'KharchFlow — Free Personal Finance Manager & Expense Tracker',
+    title: 'Free Expense Tracker & Budget Planner | KharchFlow',
     description:
-      'KharchFlow is a free personal finance manager for tracking accounts, transactions, budgets, savings goals and spending analytics. Take control of your money.',
+      'KharchFlow is a free expense tracker and monthly budget planner for income and expense tracking, savings goals and offline use on any device.',
     canonical: 'https://kharchflow.vercel.app/',
     jsonLd: [websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd],
   })
@@ -129,8 +129,8 @@ export function LandingPage() {
               <span className="text-brand">accounted for.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted">
-              KharchFlow brings your accounts, spending and budgets into one clear picture, so you know
-              what is left before you spend it — not after.
+              KharchFlow is a free expense tracker that brings your accounts, income and spending into
+              one clear picture, so you know what is left before you spend it — not after.
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -144,7 +144,7 @@ export function LandingPage() {
             </div>
 
             <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted">
-              {['Free to start', 'No card required', 'Your data stays in your project'].map((item) => (
+              {['Free to start', 'No card required', 'Works offline', 'Your data stays in your project'].map((item) => (
                 <li key={item} className="inline-flex items-center gap-1.5">
                   <Check className="size-3.5 text-brand" aria-hidden="true" />
                   {item}
@@ -183,6 +183,17 @@ export function LandingPage() {
                 </div>
               ))}
             </div>
+
+            <div id="budget-management" className="mt-10 rounded-card border border-line bg-canvas/40 p-6 sm:p-7">
+              <h2 className="text-xl font-semibold text-ink sm:text-2xl">
+                Budget management with a monthly budget planner built in
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+                Give every category a monthly limit, watch what is left as the month goes on, and get
+                warned before you overspend. KharchFlow keeps working offline too: the numbers you
+                already have stay on this device, and any changes sync once you reconnect.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -195,7 +206,14 @@ export function LandingPage() {
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-ink-muted">
                 KharchFlow is not a bank connection puzzle. You record what happened, and the database
-                derives balances, budget usage and analytics consistently.
+                derives balances, budget usage and analytics consistently. Learn more in the{' '}
+                <Link
+                  to="/about"
+                  className="font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+                >
+                  KharchFlow feature overview
+                </Link>
+                .
               </p>
             </div>
 

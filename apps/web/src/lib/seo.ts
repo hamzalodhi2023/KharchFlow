@@ -9,7 +9,7 @@
 
 const SITE_URL = 'https://kharchflow.vercel.app'
 
-interface SeoOptions {
+export interface SeoOptions {
   title: string
   description: string
   canonical?: string

@@ -39,8 +39,8 @@ const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8')
 
 const pageMeta = {
   '/': {
-    title: 'KharchFlow — Free Personal Finance Manager &amp; Expense Tracker',
-    description: 'KharchFlow is a free personal finance manager for tracking accounts, transactions, budgets, savings goals and spending analytics. Take control of your money.',
+    title: 'Free Expense Tracker &amp; Budget Planner | KharchFlow',
+    description: 'KharchFlow is a free expense tracker and monthly budget planner for income and expense tracking, savings goals and offline use on any device.',
     canonical: 'https://kharchflow.vercel.app/',
   },
   '/about': {
