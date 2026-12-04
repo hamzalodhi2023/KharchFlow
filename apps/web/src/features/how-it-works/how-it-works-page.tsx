@@ -4,11 +4,7 @@ import { Navbar } from '@/components/layout/navbar'
 import { Footer } from '@/components/layout/footer'
 import { buttonStyles } from '@/components/ui/button'
 import { useSEO } from '@/hooks/use-seo'
-import {
-  organizationJsonLd,
-  softwareApplicationJsonLd,
-  websiteJsonLd,
-} from '@/lib/structured-data'
+import { PUBLIC_PAGE_SEO } from '@/lib/public-pages'
 
 const STEPS = [
   {
@@ -45,13 +41,7 @@ const PRINCIPLES = [
 ]
 
 export function HowItWorksPage() {
-  useSEO({
-    title: 'How It Works — KharchFlow Free Personal Finance Manager',
-    description:
-      'Add accounts, record transactions and let the database derive balances, budget progress and analytics. KharchFlow setup takes a minute.',
-    canonical: 'https://kharchflow.vercel.app/how-it-works',
-    jsonLd: [websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd],
-  })
+  useSEO(PUBLIC_PAGE_SEO['/how-it-works'])
 
   return (
     <div className="min-h-dvh bg-canvas">

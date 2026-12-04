@@ -19,11 +19,7 @@ import { Badge } from '@/components/ui/badge'
 import { buttonStyles } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useSEO } from '@/hooks/use-seo'
-import {
-  organizationJsonLd,
-  softwareApplicationJsonLd,
-  websiteJsonLd,
-} from '@/lib/structured-data'
+import { PUBLIC_PAGE_SEO } from '@/lib/public-pages'
 
 const FEATURES = [
   {
@@ -89,13 +85,7 @@ const FEATURES = [
 ]
 
 export function AboutPage() {
-  useSEO({
-    title: 'About KharchFlow — Free Personal Finance Manager',
-    description:
-      'Learn about KharchFlow: a free personal finance manager for tracking accounts, transactions, budgets, savings goals and spending analytics.',
-    canonical: 'https://kharchflow.vercel.app/about',
-    jsonLd: [websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd],
-  })
+  useSEO(PUBLIC_PAGE_SEO['/about'])
 
   return (
     <div className="min-h-dvh bg-canvas">

@@ -3,11 +3,7 @@ import { Navbar } from '@/components/layout/navbar'
 import { Footer } from '@/components/layout/footer'
 import { buttonStyles } from '@/components/ui/button'
 import { useSEO } from '@/hooks/use-seo'
-import {
-  organizationJsonLd,
-  softwareApplicationJsonLd,
-  websiteJsonLd,
-} from '@/lib/structured-data'
+import { PUBLIC_PAGE_SEO } from '@/lib/public-pages'
 
 /**
  * Contact details for the developer and owner of KharchFlow. Only verified
@@ -52,13 +48,7 @@ const TOPICS = [
 ]
 
 export function ContactPage() {
-  useSEO({
-    title: 'Contact — KharchFlow Free Personal Finance Manager',
-    description:
-      'Contact KharchFlow for support, feedback or security reports. Reach the maintainer by email or through GitHub and LinkedIn.',
-    canonical: 'https://kharchflow.vercel.app/contact',
-    jsonLd: [websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd],
-  })
+  useSEO(PUBLIC_PAGE_SEO['/contact'])
 
   return (
     <div className="min-h-dvh bg-canvas">

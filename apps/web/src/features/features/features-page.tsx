@@ -13,11 +13,7 @@ import { Navbar } from '@/components/layout/navbar'
 import { Footer } from '@/components/layout/footer'
 import { buttonStyles } from '@/components/ui/button'
 import { useSEO } from '@/hooks/use-seo'
-import {
-  organizationJsonLd,
-  softwareApplicationJsonLd,
-  websiteJsonLd,
-} from '@/lib/structured-data'
+import { PUBLIC_PAGE_SEO } from '@/lib/public-pages'
 
 const FEATURES = [
   {
@@ -63,13 +59,7 @@ const FEATURES = [
 ]
 
 export function FeaturesPage() {
-  useSEO({
-    title: 'Features — KharchFlow Free Personal Finance Manager',
-    description:
-      'Accounts, budgets, analytics, recurring payments, categories and CSV exports: every KharchFlow feature, free and private by design.',
-    canonical: 'https://kharchflow.vercel.app/features',
-    jsonLd: [websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd],
-  })
+  useSEO(PUBLIC_PAGE_SEO['/features'])
 
   return (
     <div className="min-h-dvh bg-canvas">

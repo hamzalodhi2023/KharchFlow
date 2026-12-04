@@ -3,63 +3,11 @@ import { Navbar } from '@/components/layout/navbar'
 import { Footer } from '@/components/layout/footer'
 import { buttonStyles } from '@/components/ui/button'
 import { useSEO } from '@/hooks/use-seo'
-import {
-  organizationJsonLd,
-  softwareApplicationJsonLd,
-  websiteJsonLd,
-} from '@/lib/structured-data'
-
-const FAQS = [
-  {
-    question: 'Is KharchFlow really free?',
-    answer:
-      'Yes. Creating an account does not require a card, and there are no premium tiers. Account tracking, transactions, budgets, savings goals, bills and analytics are all included.',
-  },
-  {
-    question: 'Do I need to connect my bank account?',
-    answer:
-      'No. KharchFlow does not support bank connections and never asks for banking credentials. You add accounts with an opening balance and record income and expenses as they happen.',
-  },
-  {
-    question: 'How is my data kept private?',
-    answer:
-      'Row-level security policies in Postgres scope every query to the signed-in user. No service-role key is present in the browser, and your records stay in your own Supabase project.',
-  },
-  {
-    question: 'Can I use KharchFlow offline?',
-    answer:
-      'Yes. KharchFlow is installable as a PWA and works offline with cached data. Changes sync once you reconnect to the internet.',
-  },
-  {
-    question: 'How do I export my data?',
-    answer:
-      'Download any date range as CSV from the Reports page. Exports run through a secure Edge Function and contain only your own records.',
-  },
-  {
-    question: 'Can I delete my account?',
-    answer:
-      'Yes. Deleting your account removes your data from the database. Export your records as CSV first if you want to keep a copy.',
-  },
-  {
-    question: 'Does KharchFlow sell my data?',
-    answer:
-      'No. Your financial data is not sold, shared with advertisers or used to build profiles. It stays in your project and is readable only by you.',
-  },
-  {
-    question: 'What happens if I forget my password?',
-    answer:
-      'Use the "Forgot password" link on the sign-in page. Supabase Auth sends a recovery email that lets you set a new password.',
-  },
-]
+import { PUBLIC_PAGE_SEO } from '@/lib/public-pages'
+import { FAQS } from './faq-data'
 
 export function FaqPage() {
-  useSEO({
-    title: 'FAQ — KharchFlow Free Personal Finance Manager',
-    description:
-      'Answers about KharchFlow pricing, privacy, offline use, CSV exports, account deletion and password recovery.',
-    canonical: 'https://kharchflow.vercel.app/faq',
-    jsonLd: [websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd],
-  })
+  useSEO(PUBLIC_PAGE_SEO['/faq'])
 
   return (
     <div className="min-h-dvh bg-canvas">

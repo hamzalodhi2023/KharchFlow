@@ -18,11 +18,7 @@ import { Badge } from '@/components/ui/badge'
 import { buttonStyles } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useSEO } from '@/hooks/use-seo'
-import {
-  organizationJsonLd,
-  softwareApplicationJsonLd,
-  websiteJsonLd,
-} from '@/lib/structured-data'
+import { PUBLIC_PAGE_SEO } from '@/lib/public-pages'
 import { LandingPreview } from './landing-preview'
 
 const FEATURES = [
@@ -74,13 +70,7 @@ const STEPS = [
 ]
 
 export function LandingPage() {
-  useSEO({
-    title: 'Free Expense Tracker & Budget Planner | KharchFlow',
-    description:
-      'KharchFlow is a free expense tracker and monthly budget planner for income and expense tracking, savings goals and offline use on any device.',
-    canonical: 'https://kharchflow.vercel.app/',
-    jsonLd: [websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd],
-  })
+  useSEO(PUBLIC_PAGE_SEO['/'])
 
   return (
     <div className="min-h-dvh bg-canvas">
@@ -175,8 +165,9 @@ export function LandingPage() {
                 Set up once, stay current in minutes a week
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                KharchFlow is not a bank connection puzzle. You record what happened, and the database
-                derives balances, budget usage and analytics consistently. Learn more in the{' '}
+                KharchFlow (also written as Kharch Flow) is not a bank connection puzzle. You record
+                what happened, and the database derives balances, budget usage and analytics
+                consistently. Learn more in the{' '}
                 <Link
                   to="/about"
                   className="font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"

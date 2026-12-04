@@ -39,8 +39,13 @@ function setLink(rel: string, href: string) {
   el.setAttribute('href', href)
 }
 
+/**
+ * Removes every JSON-LD block in the head, including the ones baked into the
+ * prerendered HTML. Hydration then installs the identical page graph instead of
+ * leaving crawlers with two copies of each entity to reconcile.
+ */
 function removeJsonLd() {
-  document.querySelectorAll('script[type="application/ld+json"][data-seo]').forEach((el) => el.remove())
+  document.querySelectorAll('script[type="application/ld+json"]').forEach((el) => el.remove())
 }
 
 function addJsonLd(data: Record<string, unknown> | Record<string, unknown>[]) {
@@ -66,7 +71,7 @@ export function applySeo(options: SeoOptions) {
 
   // Basic meta
   setMeta('description', description)
-  setMeta('robots', noindex ? 'noindex, nofollow' : 'index, follow')
+  setMeta('robots', noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large')
 
   // Canonical
   const canonicalUrl = canonical || `${SITE_URL}${window.location.pathname}`

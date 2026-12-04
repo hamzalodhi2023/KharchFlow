@@ -23,6 +23,7 @@ import { HowItWorksPage } from '../src/features/how-it-works/how-it-works-page'
 import { SecurityPage } from '../src/features/security/security-page'
 import { FaqPage } from '../src/features/faq/faq-page'
 import { ContactPage } from '../src/features/contact/contact-page'
+import { publicPageSeo } from '../src/lib/public-pages'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -40,68 +41,34 @@ function renderPage(url: string, Page: React.ComponentType) {
   )
 }
 
+/** Escape text for use inside an HTML tag or attribute. */
+function esc(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8')
 
 const routes = [
-  {
-    path: '/',
-    Page: LandingPage,
-    file: 'index.html',
-    title: 'Free Expense Tracker &amp; Budget Planner | KharchFlow',
-    description: 'KharchFlow is a free expense tracker and monthly budget planner for income and expense tracking, savings goals and offline use on any device.',
-    canonical: 'https://kharchflow.vercel.app/',
-  },
-  {
-    path: '/features',
-    Page: FeaturesPage,
-    file: 'features/index.html',
-    title: 'Features — KharchFlow Free Personal Finance Manager',
-    description: 'Accounts, budgets, analytics, recurring payments, categories and CSV exports: every KharchFlow feature, free and private by design.',
-    canonical: 'https://kharchflow.vercel.app/features',
-  },
-  {
-    path: '/how-it-works',
-    Page: HowItWorksPage,
-    file: 'how-it-works/index.html',
-    title: 'How It Works — KharchFlow Free Personal Finance Manager',
-    description: 'Add accounts, record transactions and let the database derive balances, budget progress and analytics. KharchFlow setup takes a minute.',
-    canonical: 'https://kharchflow.vercel.app/how-it-works',
-  },
-  {
-    path: '/security',
-    Page: SecurityPage,
-    file: 'security/index.html',
-    title: 'Security and Privacy — KharchFlow Free Personal Finance Manager',
-    description: 'KharchFlow security model: row-level security on every table, no bank connections, no secret keys in the browser and scoped CSV exports.',
-    canonical: 'https://kharchflow.vercel.app/security',
-  },
-  {
-    path: '/about',
-    Page: AboutPage,
-    file: 'about/index.html',
-    title: 'About KharchFlow — Free Personal Finance Manager',
-    description: 'Learn about KharchFlow: a free personal finance manager for tracking accounts, transactions, budgets, savings goals and spending analytics.',
-    canonical: 'https://kharchflow.vercel.app/about',
-  },
-  {
-    path: '/faq',
-    Page: FaqPage,
-    file: 'faq/index.html',
-    title: 'FAQ — KharchFlow Free Personal Finance Manager',
-    description: 'Answers about KharchFlow pricing, privacy, offline use, CSV exports, account deletion and password recovery.',
-    canonical: 'https://kharchflow.vercel.app/faq',
-  },
-  {
-    path: '/contact',
-    Page: ContactPage,
-    file: 'contact/index.html',
-    title: 'Contact — KharchFlow Free Personal Finance Manager',
-    description: 'Contact KharchFlow for support, feedback or security reports. Reach the maintainer by email or through GitHub and LinkedIn.',
-    canonical: 'https://kharchflow.vercel.app/contact',
-  },
+  { path: '/', Page: LandingPage, file: 'index.html' },
+  { path: '/features', Page: FeaturesPage, file: 'features/index.html' },
+  { path: '/how-it-works', Page: HowItWorksPage, file: 'how-it-works/index.html' },
+  { path: '/security', Page: SecurityPage, file: 'security/index.html' },
+  { path: '/about', Page: AboutPage, file: 'about/index.html' },
+  { path: '/faq', Page: FaqPage, file: 'faq/index.html' },
+  { path: '/contact', Page: ContactPage, file: 'contact/index.html' },
 ]
 
-for (const { path: routePath, Page, file, title, description, canonical } of routes) {
+for (const { path: routePath, Page, file } of routes) {
+  const seo = publicPageSeo(routePath)
+
+  const title = esc(seo.title)
+  const description = esc(seo.description)
+  const canonical = esc(seo.canonical ?? '')
+  const ogType = esc(seo.ogType ?? 'website')
   const appHtml = renderPage(routePath, Page)
 
   let html = template.replace(
@@ -109,59 +76,64 @@ for (const { path: routePath, Page, file, title, description, canonical } of rou
     `<div id="root" class="min-h-full">${appHtml}</div>`,
   )
 
-  // Update title
-  html = html.replace(
-    /<title>.*?<\/title>/,
-    `<title>${title}</title>`,
-  )
+  // Drop any JSON-LD that came from the shell so each page emits exactly one set.
+  html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
 
-  // Update meta description
+  html = html.replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
+
   html = html.replace(
     /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
     `<meta name="description" content="${description}" />`,
   )
 
-  // Update canonical URL
   html = html.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
     `<link rel="canonical" href="${canonical}" />`,
   )
 
-  // Update og:title
+  html = html.replace(
+    /<meta\s+property="og:type"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:type" content="${ogType}" />`,
+  )
+
   html = html.replace(
     /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
     `<meta property="og:title" content="${title}" />`,
   )
 
-  // Update og:description
   html = html.replace(
     /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
     `<meta property="og:description" content="${description}" />`,
   )
 
-  // Update og:url
   html = html.replace(
     /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
     `<meta property="og:url" content="${canonical}" />`,
   )
 
-  // Update twitter:title
   html = html.replace(
     /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
     `<meta name="twitter:title" content="${title}" />`,
   )
 
-  // Update twitter:description
   html = html.replace(
     /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
     `<meta name="twitter:description" content="${description}" />`,
   )
 
+  // Page-specific structured data, in the HTML rather than after hydration.
+  const jsonLd = seo.jsonLd ? (Array.isArray(seo.jsonLd) ? seo.jsonLd : [seo.jsonLd]) : []
+  const blocks = jsonLd
+    .map((item) => `    <script type="application/ld+json">${JSON.stringify(item)}</script>`)
+    .join('\n')
+  if (blocks) {
+    html = html.replace('</head>', `${blocks}\n  </head>`)
+  }
+
   const outputPath = path.join(distDir, file)
-  const dir = path.dirname(outputPath)
-  fs.mkdirSync(dir, { recursive: true })
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true })
   fs.writeFileSync(outputPath, html)
-  console.log(`Prerendered: ${routePath} -> ${file}`)
+  console.log(`Prerendered: ${routePath} -> ${file} (${jsonLd.length} JSON-LD blocks)`)
 }
 
 console.log('Prerendering complete!')

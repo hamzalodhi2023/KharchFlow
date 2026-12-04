@@ -11,11 +11,7 @@ import { Navbar } from '@/components/layout/navbar'
 import { Footer } from '@/components/layout/footer'
 import { buttonStyles } from '@/components/ui/button'
 import { useSEO } from '@/hooks/use-seo'
-import {
-  organizationJsonLd,
-  softwareApplicationJsonLd,
-  websiteJsonLd,
-} from '@/lib/structured-data'
+import { PUBLIC_PAGE_SEO } from '@/lib/public-pages'
 
 const PILLARS = [
   {
@@ -51,13 +47,7 @@ const PILLARS = [
 ]
 
 export function SecurityPage() {
-  useSEO({
-    title: 'Security and Privacy — KharchFlow Free Personal Finance Manager',
-    description:
-      'KharchFlow security model: row-level security on every table, no bank connections, no secret keys in the browser and scoped CSV exports.',
-    canonical: 'https://kharchflow.vercel.app/security',
-    jsonLd: [websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd],
-  })
+  useSEO(PUBLIC_PAGE_SEO['/security'])
 
   return (
     <div className="min-h-dvh bg-canvas">
