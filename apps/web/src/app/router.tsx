@@ -1,11 +1,17 @@
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
 import { PageLoading } from '@/components/common/loading-state'
 import { AppLayout } from '@/components/layout/app-layout'
 import { AppLockGate } from '@/features/lock/app-lock-gate'
 import { ProtectedRoute, PublicOnlyRoute } from '@/features/auth/protected-route'
 import { AboutPage } from '@/features/about/about-page'
+import { ContactPage } from '@/features/contact/contact-page'
+import { FaqPage } from '@/features/faq/faq-page'
+import { FeaturesPage } from '@/features/features/features-page'
+import { HowItWorksPage } from '@/features/how-it-works/how-it-works-page'
 import { LandingPage } from '@/features/landing/landing-page'
+import { SecurityPage } from '@/features/security/security-page'
+import { ScrollToTop } from '@/components/layout/scroll-to-top'
 import { RouteErrorPage } from '@/features/misc/route-error-page'
 import { NoIndex } from '@/components/common/no-index'
 import { loadRouteChunk } from '@/lib/route-chunk'
@@ -106,6 +112,19 @@ const NotFoundPage = lazy(() =>
   ),
 )
 
+/**
+ * Shared shell for every route. `ScrollToTop` sits above the outlet so a new
+ * page always starts at the top (or at the `#section` it was opened with).
+ */
+function RootLayout() {
+  return (
+    <>
+      <ScrollToTop />
+      <Outlet />
+    </>
+  )
+}
+
 function suspense(element: React.ReactNode): React.ReactElement {
   return <Suspense fallback={<PageLoading />}>{element}</Suspense>
 }
@@ -119,9 +138,15 @@ function suspense(element: React.ReactNode): React.ReactElement {
 export const router = createBrowserRouter([
   {
     errorElement: <RouteErrorPage />,
+    element: <RootLayout />,
     children: [
       { path: '/', element: <LandingPage /> },
+      { path: '/features', element: <FeaturesPage /> },
+      { path: '/how-it-works', element: <HowItWorksPage /> },
+      { path: '/security', element: <SecurityPage /> },
       { path: '/about', element: <AboutPage /> },
+      { path: '/faq', element: <FaqPage /> },
+      { path: '/contact', element: <ContactPage /> },
       {
         element: <PublicOnlyRoute />,
         children: [

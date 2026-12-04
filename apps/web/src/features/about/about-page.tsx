@@ -1,12 +1,8 @@
 import {
-  ArrowLeft,
   BarChart3,
   BookOpen,
   FileSpreadsheet,
-  Github,
-  Globe,
   Landmark,
-  Linkedin,
   LockKeyhole,
   PiggyBank,
   RefreshCw,
@@ -17,14 +13,17 @@ import {
   Wallet,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Brand } from '@/components/common/brand'
-import { ThemeToggle } from '@/components/layout/theme-toggle'
+import { Navbar } from '@/components/layout/navbar'
+import { Footer } from '@/components/layout/footer'
 import { Badge } from '@/components/ui/badge'
 import { buttonStyles } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { cn } from '@/lib/cn'
 import { useSEO } from '@/hooks/use-seo'
-import { organizationJsonLd } from '@/lib/structured-data'
+import {
+  organizationJsonLd,
+  softwareApplicationJsonLd,
+  websiteJsonLd,
+} from '@/lib/structured-data'
 
 const FEATURES = [
   {
@@ -69,12 +68,12 @@ const FEATURES = [
   },
   {
     icon: FileSpreadsheet,
-    title: 'Reports & CSV export',
+    title: 'Reports and CSV export',
     body: 'Download any date range as CSV for your accountant, or keep it as a snapshot. Exports run through a secure Edge Function.',
   },
   {
     icon: RefreshCw,
-    title: 'Offline & PWA',
+    title: 'Offline and PWA',
     body: 'Works offline with cached data. Install as a PWA on phone or desktop. Changes sync when you reconnect.',
   },
   {
@@ -84,7 +83,7 @@ const FEATURES = [
   },
   {
     icon: Sparkles,
-    title: 'Themes & languages',
+    title: 'Themes and languages',
     body: 'Ten colour palettes and fifteen languages with full RTL support. Your choice is saved on this device.',
   },
 ]
@@ -95,43 +94,16 @@ export function AboutPage() {
     description:
       'Learn about KharchFlow: a free personal finance manager for tracking accounts, transactions, budgets, savings goals and spending analytics.',
     canonical: 'https://kharchflow.vercel.app/about',
-    jsonLd: organizationJsonLd,
+    jsonLd: [websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd],
   })
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/85 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5">
-          <Brand />
-          <nav className="hidden items-center gap-6 text-sm text-ink-muted md:flex" aria-label="About">
-            <Link to="/" className="transition-colors hover:text-ink">
-              Home
-            </Link>
-            <a href="#features" className="transition-colors hover:text-ink">
-              Features
-            </a>
-            <a href="#security" className="transition-colors hover:text-ink">
-              Security
-            </a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <ThemeToggle className="hidden sm:inline-flex" />
-            <Link
-              to="/sign-in"
-              className={cn(buttonStyles({ variant: 'ghost', size: 'sm' }), 'hidden sm:inline-flex')}
-            >
-              Sign in
-            </Link>
-            <Link to="/sign-up" className={buttonStyles({ size: 'sm' })}>
-              Get started
-            </Link>
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
       <main>
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-          <div>
+        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-14 lg:py-20">
+          <div className="max-w-2xl">
             <Badge tone="brand" className="gap-1.5">
               <Sparkles className="size-3" aria-hidden="true" />
               About KharchFlow
@@ -141,19 +113,18 @@ export function AboutPage() {
               <br />
               <span className="text-brand">built for clarity.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted">
-              KharchFlow helps you track accounts, spending and budgets in one clear picture,
-              so you know what is left before you spend it — not after. Every balance, budget
-              and analytic is computed by the database, so the numbers always add up.
+            <p className="mt-5 text-base leading-relaxed text-ink-muted">
+              KharchFlow helps you track accounts, spending and budgets in one clear picture, so you
+              know what is left before you spend it — not after. Every balance, budget and analytic is
+              computed by the database, so the numbers always add up.
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link to="/sign-up" className={buttonStyles({ size: 'lg' })}>
                 Get started
-                <ArrowLeft data-flip-icon className="size-4" aria-hidden="true" />
               </Link>
-              <Link to="/" className={buttonStyles({ variant: 'outline', size: 'lg' })}>
-                Back to home
+              <Link to="/features" className={buttonStyles({ variant: 'outline', size: 'lg' })}>
+                Explore features
               </Link>
             </div>
           </div>
@@ -167,8 +138,8 @@ export function AboutPage() {
                 Everything you need to manage your money
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                Income, expenses and transfers are handled as different things, because mixing
-                them is how budgets quietly go wrong.
+                Income, expenses and transfers are handled as different things, because mixing them is
+                how budgets quietly go wrong.
               </p>
             </div>
 
@@ -189,7 +160,7 @@ export function AboutPage() {
           </div>
         </section>
 
-        <section id="security" aria-labelledby="security-heading" className="px-5 pb-16">
+        <section id="security" aria-labelledby="security-heading" className="px-5 pb-16 pt-16">
           <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-3xl border border-line bg-brand-950 text-white">
             <div className="grid gap-8 p-7 sm:p-10 lg:grid-cols-2 lg:items-center">
               <div>
@@ -246,98 +217,7 @@ export function AboutPage() {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <Brand />
-            <p className="mt-2 max-w-xs text-xs leading-relaxed text-ink-muted">
-              A personal finance manager for people who want the numbers to add up.
-            </p>
-          </div>
-
-          <div className="flex gap-12 text-xs">
-            <div>
-              <p className="font-semibold text-ink">Product</p>
-              <ul className="mt-2 space-y-1.5 text-ink-muted">
-                <li>
-                  <Link to="/" className="transition-colors hover:text-ink">
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <a href="#features" className="transition-colors hover:text-ink">
-                    Features
-                  </a>
-                </li>
-                <li>
-                  <a href="#security" className="transition-colors hover:text-ink">
-                    Security
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <p className="font-semibold text-ink">Account</p>
-              <ul className="mt-2 space-y-1.5 text-ink-muted">
-                <li>
-                  <Link to="/sign-in" className="transition-colors hover:text-ink">
-                    Sign in
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/sign-up" className="transition-colors hover:text-ink">
-                    Create account
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/forgot-password" className="transition-colors hover:text-ink">
-                    Reset password
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div className="border-t border-line">
-          <div className="mx-auto w-full max-w-6xl px-5 py-4 text-xs text-ink-subtle">
-            <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-              <p>© {new Date().getFullYear()} KharchFlow. All rights reserved.</p>
-              <div className="flex flex-col items-center gap-2 sm:items-end">
-                <p className="text-ink-muted">Designed &amp; Developed by Hamza Khan Lodhi</p>
-                <div className="flex items-center gap-3">
-                  <a
-                    href="https://github.com/hamzalodhi2023"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub profile of Hamza Khan Lodhi"
-                    className="text-ink-subtle transition-colors hover:text-ink"
-                  >
-                    <Github className="size-4" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="https://www.linkedin.com/in/hamzakhanlodhi/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn profile of Hamza Khan Lodhi"
-                    className="text-ink-subtle transition-colors hover:text-ink"
-                  >
-                    <Linkedin className="size-4" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="https://hamza-khan-lodhi.netlify.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Portfolio of Hamza Khan Lodhi"
-                    className="text-ink-subtle transition-colors hover:text-ink"
-                  >
-                    <Globe className="size-4" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }

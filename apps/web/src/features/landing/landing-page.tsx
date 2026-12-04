@@ -1,28 +1,28 @@
 import {
+  ArrowLeftRight,
   ArrowRight,
   BarChart3,
   Check,
   FileSpreadsheet,
-  Github,
-  Globe,
   Landmark,
-  Linkedin,
   LockKeyhole,
   PiggyBank,
   ShieldCheck,
   Sparkles,
   Tags,
-  ArrowLeftRight,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Brand } from '@/components/common/brand'
-import { ThemeToggle } from '@/components/layout/theme-toggle'
+import { Navbar } from '@/components/layout/navbar'
+import { Footer } from '@/components/layout/footer'
 import { Badge } from '@/components/ui/badge'
 import { buttonStyles } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { cn } from '@/lib/cn'
 import { useSEO } from '@/hooks/use-seo'
-import { websiteJsonLd, organizationJsonLd, softwareApplicationJsonLd } from '@/lib/structured-data'
+import {
+  organizationJsonLd,
+  softwareApplicationJsonLd,
+  websiteJsonLd,
+} from '@/lib/structured-data'
 import { LandingPreview } from './landing-preview'
 
 const FEATURES = [
@@ -84,37 +84,7 @@ export function LandingPage() {
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/85 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5">
-          <Brand />
-          <nav className="hidden items-center gap-6 text-sm text-ink-muted md:flex" aria-label="Landing">
-            <a href="#features" className="transition-colors hover:text-ink">
-              Features
-            </a>
-            <a href="#how-it-works" className="transition-colors hover:text-ink">
-              How it works
-            </a>
-            <a href="#security" className="transition-colors hover:text-ink">
-              Security
-            </a>
-            <Link to="/about" className="transition-colors hover:text-ink">
-              About
-            </Link>
-          </nav>
-          <div className="flex items-center gap-2">
-            <ThemeToggle className="hidden sm:inline-flex" />
-            <Link
-              to="/sign-in"
-              className={cn(buttonStyles({ variant: 'ghost', size: 'sm' }), 'hidden sm:inline-flex')}
-            >
-              Sign in
-            </Link>
-            <Link to="/sign-up" className={buttonStyles({ size: 'sm' })}>
-              Get started
-            </Link>
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
       <main>
         <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
@@ -289,103 +259,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <Brand />
-            <p className="mt-2 max-w-xs text-xs leading-relaxed text-ink-muted">
-              A personal finance manager for people who want the numbers to add up.
-            </p>
-          </div>
-
-          <div className="flex gap-12 text-xs">
-            <div>
-              <p className="font-semibold text-ink">Product</p>
-              <ul className="mt-2 space-y-1.5 text-ink-muted">
-                <li>
-                  <a href="#features" className="transition-colors hover:text-ink">
-                    Features
-                  </a>
-                </li>
-                <li>
-                  <a href="#how-it-works" className="transition-colors hover:text-ink">
-                    How it works
-                  </a>
-                </li>
-                <li>
-                  <a href="#security" className="transition-colors hover:text-ink">
-                    Security
-                  </a>
-                </li>
-                <li>
-                  <Link to="/about" className="transition-colors hover:text-ink">
-                    About
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <p className="font-semibold text-ink">Account</p>
-              <ul className="mt-2 space-y-1.5 text-ink-muted">
-                <li>
-                  <Link to="/sign-in" className="transition-colors hover:text-ink">
-                    Sign in
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/sign-up" className="transition-colors hover:text-ink">
-                    Create account
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/forgot-password" className="transition-colors hover:text-ink">
-                    Reset password
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div className="border-t border-line">
-          <div className="mx-auto w-full max-w-6xl px-5 py-4 text-xs text-ink-subtle">
-            <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-              <p>© {new Date().getFullYear()} KharchFlow. All rights reserved.</p>
-              <div className="flex flex-col items-center gap-2 sm:items-end">
-                <p className="text-ink-muted">Designed &amp; Developed by Hamza Khan Lodhi</p>
-                <div className="flex items-center gap-3">
-                  <a
-                    href="https://github.com/hamzalodhi2023"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub profile of Hamza Khan Lodhi"
-                    className="text-ink-subtle transition-colors hover:text-ink"
-                  >
-                    <Github className="size-4" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="https://www.linkedin.com/in/hamzakhanlodhi/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn profile of Hamza Khan Lodhi"
-                    className="text-ink-subtle transition-colors hover:text-ink"
-                  >
-                    <Linkedin className="size-4" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="https://hamza-khan-lodhi.netlify.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Portfolio of Hamza Khan Lodhi"
-                    className="text-ink-subtle transition-colors hover:text-ink"
-                  >
-                    <Globe className="size-4" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }
