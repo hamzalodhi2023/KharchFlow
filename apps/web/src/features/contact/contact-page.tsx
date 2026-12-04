@@ -9,25 +9,46 @@ import {
   websiteJsonLd,
 } from '@/lib/structured-data'
 
-const CHANNELS = [
+/**
+ * Contact details for the developer and owner of KharchFlow. Only verified
+ * details live here: the address is the committer identity on this repository
+ * and the profiles are the ones already published in the footer and
+ * structured data.
+ */
+const CONTACT_DETAILS = [
   {
-    title: 'Support',
-    body: 'Check the FAQ first — it covers privacy, exports and account management. If the answer is not there, email support@kharchflow.dev.',
+    label: 'Email',
+    value: 'hamzalodhi2023@gmail.com',
+    href: 'mailto:hamzalodhi2023@gmail.com',
+    hint: 'Best for support, feedback and security reports.',
   },
   {
-    title: 'Feedback',
-    body: 'Ideas, bug reports and feature requests are all welcome. Tell us what would make KharchFlow clearer for you.',
+    label: 'LinkedIn',
+    value: 'in/hamzakhanlodhi',
+    href: 'https://www.linkedin.com/in/hamzakhanlodhi/',
+    hint: 'Professional enquiries and introductions.',
   },
   {
-    title: 'Security reports',
-    body: 'Found a vulnerability? Email support@kharchflow.dev with the details and steps to reproduce, and we will respond as quickly as possible.',
+    label: 'GitHub',
+    value: 'github.com/hamzalodhi2023',
+    href: 'https://github.com/hamzalodhi2023',
+    hint: 'Source code, issues and pull requests.',
   },
 ]
 
-const SOCIALS = [
-  { href: 'https://github.com/hamzalodhi2023', label: 'GitHub' },
-  { href: 'https://www.linkedin.com/in/hamzakhanlodhi/', label: 'LinkedIn' },
-  { href: 'https://hamza-khan-lodhi.netlify.app', label: 'Portfolio' },
+const TOPICS = [
+  {
+    title: 'Support',
+    body: 'Check the FAQ first — it covers privacy, exports and account management. If the answer is not there, send the details by email.',
+  },
+  {
+    title: 'Feedback',
+    body: 'Ideas, bug reports and feature requests are all welcome. Tell me what would make KharchFlow clearer for you.',
+  },
+  {
+    title: 'Security reports',
+    body: 'Found a vulnerability? Email the steps to reproduce and the impact, and I will respond as quickly as possible.',
+  },
 ]
 
 export function ContactPage() {
@@ -48,58 +69,58 @@ export function ContactPage() {
           <div className="mx-auto w-full max-w-3xl px-5 py-14 sm:py-16">
             <p className="text-xs font-semibold uppercase tracking-wider text-brand">Contact</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              Talk to the maintainer
+              Contact the developer
             </h1>
             <p className="mt-4 text-base leading-relaxed text-ink-muted">
-              KharchFlow is built and maintained by Hamza Khan Lodhi. Questions, feedback and security
-              reports all reach the same inbox.
+              KharchFlow is designed and developed by Hamza Khan Lodhi. Questions, feedback and
+              security reports come straight to me — there is no support desk in between.
             </p>
+
+            <div className="mt-6 rounded-card border border-line bg-canvas/40 p-5">
+              <p className="text-sm font-semibold text-ink">Hamza Khan Lodhi</p>
+              <p className="mt-0.5 text-xs text-ink-muted">Developer &amp; owner of KharchFlow</p>
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="channels-heading" className="mx-auto w-full max-w-3xl px-5 py-14">
-          <h2 id="channels-heading" className="sr-only">
-            Contact options
+        <section aria-labelledby="details-heading" className="mx-auto w-full max-w-3xl px-5 py-14">
+          <h2 id="details-heading" className="text-xl font-semibold text-ink">
+            Contact details
           </h2>
 
-          <div className="space-y-4">
-            {CHANNELS.map((channel) => (
-              <div key={channel.title} className="rounded-card border border-line bg-surface p-5">
-                <h3 className="text-sm font-semibold text-ink">{channel.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{channel.body}</p>
-              </div>
-            ))}
-          </div>
+          <dl className="mt-5 divide-y divide-line rounded-card border border-line bg-surface">
+            {CONTACT_DETAILS.map((detail) => {
+              const isEmail = detail.href.startsWith('mailto:')
+              return (
+                <div key={detail.label} className="flex flex-col gap-1 p-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+                    {detail.label}
+                  </dt>
+                  <dd className="sm:text-right">
+                    <a
+                      href={detail.href}
+                      {...(isEmail ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                      className="text-sm font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+                    >
+                      {detail.value}
+                    </a>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">{detail.hint}</p>
+                  </dd>
+                </div>
+              )
+            })}
+          </dl>
 
-          <div className="mt-6 rounded-card border border-line bg-surface p-5">
-            <h3 className="text-sm font-semibold text-ink">Email</h3>
-            <a
-              href="mailto:support@kharchflow.dev"
-              className="mt-1.5 inline-block text-sm font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
-            >
-              support@kharchflow.dev
-            </a>
-            <p className="mt-2 text-xs text-ink-subtle">
-              Replies usually arrive within two working days.
-            </p>
-          </div>
-
-          <div className="mt-6 rounded-card border border-line bg-surface p-5">
-            <h3 className="text-sm font-semibold text-ink">Elsewhere</h3>
-            <ul className="mt-2 flex flex-wrap gap-4 text-sm text-ink-muted">
-              {SOCIALS.map((social) => (
-                <li key={social.href}>
-                  <a
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="transition-colors hover:text-ink"
-                  >
-                    {social.label}
-                  </a>
-                </li>
+          <div className="mt-10">
+            <h2 className="text-xl font-semibold text-ink">What to write about</h2>
+            <div className="mt-5 space-y-4">
+              {TOPICS.map((topic) => (
+                <div key={topic.title} className="rounded-card border border-line bg-surface p-5">
+                  <h3 className="text-sm font-semibold text-ink">{topic.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{topic.body}</p>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
 
           <div className="mt-8 flex flex-wrap gap-2">
